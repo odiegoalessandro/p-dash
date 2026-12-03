@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.DatePickerField
 import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
@@ -38,6 +39,8 @@ import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.tasks.TasksFailure
+
+internal const val TASKS_DUE_FIELD_TAG = "tasks_editor_due"
 
 /**
  * Tasks dashboard section. Room is the only task source, so the list renders
@@ -192,18 +195,7 @@ private fun TaskEditorDialog(editor: TaskEditorUi, saving: Boolean, actions: Tas
                     minLines = 2,
                 )
                 Spacer(modifier = Modifier.height(height = 8.dp))
-                OutlinedTextField(
-                    value = editor.dueDateText,
-                    onValueChange = { actions.onEditorChange(editor.copy(dueDateText = it)) },
-                    label = { Text(stringResource(R.string.tasks_field_due)) },
-                    isError = editor.invalidDueDate,
-                    supportingText = if (editor.invalidDueDate) {
-                        { Text(stringResource(R.string.tasks_invalid_due)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                )
+                TaskDueField(editor = editor, actions = actions)
             }
         },
         confirmButton = {
@@ -220,6 +212,34 @@ private fun TaskEditorDialog(editor: TaskEditorUi, saving: Boolean, actions: Tas
             }
         },
     )
+}
+
+@Composable
+private fun TaskDueField(editor: TaskEditorUi, actions: TasksActions) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        DatePickerField(
+            label = stringResource(R.string.tasks_field_due),
+            value = TasksUiMapper.parseDate(editor.dueDateText),
+            onValueChange = { date ->
+                actions.onEditorChange(
+                    editor.copy(dueDateText = date.toString(), invalidDueDate = false),
+                )
+            },
+            tag = TASKS_DUE_FIELD_TAG,
+            modifier = Modifier.weight(weight = 1f),
+        )
+        if (editor.dueDateText.isNotEmpty()) {
+            TextButton(
+                onClick = {
+                    actions.onEditorChange(
+                        editor.copy(dueDateText = "", invalidDueDate = false),
+                    )
+                },
+            ) {
+                Text(stringResource(R.string.tasks_clear_due))
+            }
+        }
+    }
 }
 
 private fun TasksFailure.messageRes(): Int = when (this) {

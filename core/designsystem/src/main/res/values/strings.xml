@@ -8,4 +8,7 @@
     <string name="section_settings_open">Abrir ajustes</string>
     <string name="section_refresh">Atualizar</string>
     <string name="error_banner_retry">Tentar novamente</string>
+    <string name="picker_confirm">OK</string>
+    <string name="picker_cancel">Cancelar</string>
+    <string name="picker_time_title">Horário</string>
 </resources>

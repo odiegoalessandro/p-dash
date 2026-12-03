@@ -1,15 +1,19 @@
 package dev.personaldashboard.feature.calendar
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.model.SelectedCalendar
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -72,6 +76,67 @@ class CalendarScreenTest {
         composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).assertIsNotEnabled()
     }
 
+    @Test
+    fun startUsesADateAndTimePicker() {
+        var changed = editorState()
+        setScreen(
+            state = connectedState().copy(editor = changed),
+            editorActions = recordingEditorActions { changed = it },
+        )
+
+        composeRule.onNodeWithTag(testTag = CALENDAR_START_FIELD_TAG).performClick()
+        composeRule.onNodeWithText(text = "15", substring = true).performClick()
+        composeRule.onNodeWithText(text = CONFIRM).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(text = TIME_TITLE).assertIsDisplayed()
+        composeRule.onNodeWithText(text = CONFIRM).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("2026-03-15T09:30", changed.start)
+    }
+
+    @Test
+    fun endUsesADateAndTimePicker() {
+        var changed = editorState()
+        setScreen(
+            state = connectedState().copy(editor = changed),
+            editorActions = recordingEditorActions { changed = it },
+        )
+
+        composeRule.onNodeWithTag(testTag = CALENDAR_END_FIELD_TAG).performScrollTo().performClick()
+        composeRule.onNodeWithText(text = "15", substring = true).performClick()
+        composeRule.onNodeWithText(text = CONFIRM).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(text = CONFIRM).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("2026-03-15T10:30", changed.end)
+    }
+
+    private fun editorState(): CalendarEditorState = CalendarEditorState(
+        summary = "Reunião",
+        start = "2026-03-10T09:30",
+        end = "2026-03-10T10:30",
+        timeZone = "America/Sao_Paulo",
+        calendarOptions = listOf(
+            SelectedCalendar(
+                accountId = "account",
+                calendarId = "primary",
+                summary = "Pessoal",
+            ),
+        ),
+        calendarId = "primary",
+    )
+
+    private fun recordingEditorActions(
+        onChange: (CalendarEditorState) -> Unit,
+    ): CalendarEditorActions = CalendarEditorActions(
+        onDeleteEvent = {},
+        onDismiss = {},
+        onChange = { transform -> onChange(transform(editorState())) },
+        onSave = {},
+    )
+
     private fun connectedState(): CalendarUiState = CalendarUiState(
         hasAccount = true,
         selectedCalendars = listOf(
@@ -86,18 +151,19 @@ class CalendarScreenTest {
     private fun setScreen(
         state: CalendarUiState,
         actions: CalendarActions = defaultActions(),
+        editorActions: CalendarEditorActions = CalendarEditorActions(
+            onDeleteEvent = {},
+            onDismiss = {},
+            onChange = { editor -> editor },
+            onSave = {},
+        ),
     ) {
         composeRule.setContent {
             PDashTheme {
                 CalendarScreen(
                     state = state,
                     actions = actions,
-                    editorActions = CalendarEditorActions(
-                        onDeleteEvent = {},
-                        onDismiss = {},
-                        onChange = { editor -> editor },
-                        onSave = {},
-                    ),
+                    editorActions = editorActions,
                 )
             }
         }
@@ -113,5 +179,7 @@ class CalendarScreenTest {
     private companion object {
         const val MANAGE_LABEL = "Calendários"
         const val LOAD_CALENDARS_LABEL = "Carregar calendários"
+        const val CONFIRM = "OK"
+        const val TIME_TITLE = "Horário"
     }
 }
