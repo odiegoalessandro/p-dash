@@ -3,4 +3,6 @@
     <string name="section_host_expand">Expandir seção</string>
     <string name="section_host_collapse">Recolher seção</string>
     <string name="section_host_collapsed">Seção recolhida.</string>
+    <string name="section_host_state_expanded">Expandida</string>
+    <string name="section_host_state_collapsed">Recolhida</string>
 </resources>
