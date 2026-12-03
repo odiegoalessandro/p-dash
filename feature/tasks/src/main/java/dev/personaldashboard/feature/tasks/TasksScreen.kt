@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +32,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -89,9 +93,15 @@ private fun TasksContent(state: TasksUiState, actions: TasksActions) {
             ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
         }
         if (state.accountId == null) {
-            Text(text = stringResource(R.string.tasks_no_account), style = MaterialTheme.typography.bodyMedium)
+            EmptyState(
+                icon = Icons.Filled.AccountCircle,
+                message = stringResource(R.string.tasks_no_account),
+            )
         } else if (state.lists.isEmpty()) {
-            Text(text = stringResource(R.string.tasks_no_lists), style = MaterialTheme.typography.bodyMedium)
+            EmptyState(
+                icon = Icons.Filled.List,
+                message = stringResource(R.string.tasks_no_lists),
+            )
         } else {
             TaskList(state = state, actions = actions)
         }
@@ -110,9 +120,11 @@ private fun TaskList(state: TasksUiState, actions: TasksActions) {
         )
     }
     if (state.tasks.isEmpty()) {
-        Text(
-            text = stringResource(R.string.tasks_empty),
-            style = MaterialTheme.typography.bodyMedium,
+        EmptyState(
+            icon = Icons.Filled.CheckCircle,
+            message = stringResource(R.string.tasks_empty),
+            actionLabel = stringResource(R.string.tasks_empty_action),
+            onAction = actions.onCreateTask,
         )
     } else {
         state.tasks.forEach { task -> TaskRow(task = task, actions = actions) }

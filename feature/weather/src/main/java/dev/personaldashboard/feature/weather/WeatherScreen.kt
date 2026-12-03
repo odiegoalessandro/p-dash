@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -65,9 +68,11 @@ fun WeatherScreen(
         if (state.loading) {
             LoadingContent()
         } else if (state.locations.isEmpty()) {
-            Text(
-                text = stringResource(R.string.weather_empty),
-                style = MaterialTheme.typography.bodyMedium,
+            EmptyState(
+                icon = Icons.Filled.LocationOn,
+                message = stringResource(R.string.weather_empty),
+                actionLabel = stringResource(R.string.weather_empty_action),
+                onAction = actions.onRefresh,
             )
         } else {
             state.locations.forEach { location ->

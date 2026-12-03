@@ -5,6 +5,7 @@
     <string name="youtube_refreshing">Atualizando…</string>
     <string name="youtube_loading">Carregando vídeos…</string>
     <string name="youtube_empty">Nenhum vídeo recente dos canais inscritos.</string>
+    <string name="youtube_empty_action">Atualizar agora</string>
     <plurals name="youtube_summary_videos">
         <item quantity="one">%1$d vídeo novo</item>
         <item quantity="other">%1$d vídeos novos</item>
