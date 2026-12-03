@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="notification_channel_weather_alerts_name">Alertas meteorológicos</string>
+    <string name="notification_channel_weather_alerts_description">Avisos de chuva, tempestade e temperatura derivados do modelo meteorológico. Não é um alerta oficial da Defesa Civil.</string>
+    <string name="notification_channel_reminders_name">Lembretes</string>
+    <string name="notification_channel_reminders_description">Lembretes dos compromissos da sua agenda.</string>
+
+    <string name="weather_alert_title">Alerta meteorológico</string>
+    <string name="weather_alert_body">%1$s (%2$s). %3$s</string>
+    <string name="weather_alert_type_rain">Chuva forte prevista</string>
+    <string name="weather_alert_type_thunderstorm">Tempestade prevista</string>
+    <string name="weather_alert_type_temp_low">Temperatura baixa</string>
+    <string name="weather_alert_type_temp_high">Temperatura alta</string>
+    <string name="weather_alert_disclaimer">Previsão derivada de modelo; não é alerta oficial da Defesa Civil.</string>
+
+    <string name="reminder_notification_default_title">Lembrete</string>
+    <string name="reminder_notification_text">Começa às %1$s</string>
+
+</resources>
