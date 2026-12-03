@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,7 +71,7 @@ class MainActivityTest {
     @Test
     fun closeActionFinishesTheDashboard() {
         val closeLabel = composeRule.activity.getString(DashboardR.string.dashboard_close)
-        composeRule.onNodeWithText(closeLabel).performClick()
+        composeRule.onNodeWithContentDescription(closeLabel).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.activityRule.scenario.state == Lifecycle.State.DESTROYED
         }
