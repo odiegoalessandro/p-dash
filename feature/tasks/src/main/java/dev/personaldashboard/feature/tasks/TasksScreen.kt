@@ -37,6 +37,7 @@ import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
+import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.tasks.TasksFailure
 import dev.personaldashboard.core.tasks.TasksListOption
@@ -54,7 +55,10 @@ fun TasksScreen(
     hostActions: SectionHostActions? = null,
 ) {
     DashboardSectionCard(
-        title = stringResource(R.string.tasks_title),
+        title = SectionTitle(
+            text = stringResource(R.string.tasks_title),
+            icon = Icons.Filled.CheckCircle,
+        ),
         modifier = modifier,
         hostActions = hostActions,
         extras = SectionExtras(

@@ -1,11 +1,16 @@
 package dev.personaldashboard.feature.news
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
+import dev.personaldashboard.core.designsystem.components.FRESHNESS_SIGNAL_TAG
+import dev.personaldashboard.core.designsystem.components.SECTION_TITLE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.news.model.NewsFreshness
@@ -65,7 +70,27 @@ class NewsScreenTest {
     }
 
     @Test
-    fun rendersCachedArticlesWithFreshnessAndOfflineNotice() {
+    fun rendersCachedArticlesWithASingleFreshnessSignal() {
+        setScreen(
+            NewsUiState(
+                loading = false,
+                articles = listOf(ARTICLE),
+                freshness = NewsFreshness.STALE,
+                updatedAtLabel = "01/03 11:45",
+                hasEnabledSources = true,
+                failure = null,
+            ),
+        )
+
+        composeRule.onNodeWithText(text = ARTICLE.title).assertExists()
+        composeRule.onNodeWithText(text = "Desatualizado · 01/03 11:45").assertExists()
+        composeRule.onAllNodesWithTag(testTag = FRESHNESS_SIGNAL_TAG).assertCountEquals(1)
+        composeRule.onAllNodesWithText(text = "Atualizado em 01/03 11:45").assertCountEquals(0)
+        composeRule.onNodeWithTag(testTag = SECTION_TITLE_ICON_TAG).assertExists()
+    }
+
+    @Test
+    fun keepsTheCachedArticlesWhenTheRefreshFailsOffline() {
         setScreen(
             NewsUiState(
                 loading = false,
@@ -78,9 +103,8 @@ class NewsScreenTest {
         )
 
         composeRule.onNodeWithText(text = ARTICLE.title).assertExists()
-        composeRule.onNodeWithText(text = STALE).assertExists()
-        composeRule.onNodeWithText(text = "Atualizado em 01/03 11:45").assertExists()
         composeRule.onNodeWithText(text = OFFLINE_NOTICE).assertExists()
+        composeRule.onAllNodesWithTag(testTag = FRESHNESS_SIGNAL_TAG).assertCountEquals(0)
     }
 
     @Test
@@ -140,7 +164,6 @@ class NewsScreenTest {
         const val EMPTY = "Nenhuma notícia disponível. Toque em Atualizar."
         const val EMPTY_ACTION = "Atualizar agora"
         const val NO_SOURCES = "Nenhuma fonte ativa nesta categoria."
-        const val STALE = "Desatualizado"
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo as notícias salvas."
         const val REFRESH = "Atualizar"
         const val REFRESHING = "Atualizando…"

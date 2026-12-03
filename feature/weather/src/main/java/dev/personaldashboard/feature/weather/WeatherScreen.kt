@@ -1,7 +1,6 @@
 package dev.personaldashboard.feature.weather
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -21,9 +19,12 @@ import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
 import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
+import dev.personaldashboard.core.designsystem.components.FreshnessSignal
+import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
+import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.weather.freshness.ForecastFreshness
 import dev.personaldashboard.core.weather.repository.WeatherFailure
@@ -45,7 +46,10 @@ fun WeatherScreen(
     hostActions: SectionHostActions? = null,
 ) {
     DashboardSectionCard(
-        title = stringResource(R.string.weather_title),
+        title = SectionTitle(
+            text = stringResource(R.string.weather_title),
+            icon = Icons.Filled.LocationOn,
+        ),
         modifier = modifier,
         hostActions = hostActions,
         extras = SectionExtras(
@@ -75,8 +79,9 @@ fun WeatherScreen(
                 onAction = actions.onRefresh,
             )
         } else {
+            val showFreshness = state.failure == null
             state.locations.forEach { location ->
-                LocationForecast(location = location)
+                LocationForecast(location = location, showFreshness = showFreshness)
                 Spacer(modifier = Modifier.height(height = 12.dp))
             }
         }
@@ -114,20 +119,13 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun LocationForecast(location: WeatherLocationUi) {
+private fun LocationForecast(location: WeatherLocationUi, showFreshness: Boolean) {
     val unknown = stringResource(R.string.weather_value_unknown)
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = location.name,
-                modifier = Modifier.weight(weight = 1f),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            location.freshness?.let { freshness -> FreshnessBadge(freshness = freshness) }
-        }
+        Text(
+            text = location.name,
+            style = MaterialTheme.typography.titleSmall,
+        )
         if (location.hasData) {
             Text(
                 text = stringResource(
@@ -147,11 +145,14 @@ private fun LocationForecast(location: WeatherLocationUi) {
                 ),
                 style = MaterialTheme.typography.bodySmall,
             )
-            location.updatedAtLabel?.let { label ->
-                Text(
-                    text = stringResource(R.string.weather_updated_at, label),
-                    style = MaterialTheme.typography.labelSmall,
-                )
+            if (showFreshness) {
+                location.freshness?.let { freshness ->
+                    FreshnessSignal(
+                        label = stringResource(freshness.labelRes()),
+                        tone = freshness.tone(),
+                        timestamp = location.updatedAtLabel,
+                    )
+                }
             }
         } else {
             Text(
@@ -162,23 +163,16 @@ private fun LocationForecast(location: WeatherLocationUi) {
     }
 }
 
-@Composable
-private fun FreshnessBadge(freshness: ForecastFreshness) {
-    val label = when (freshness) {
-        ForecastFreshness.FRESH -> R.string.weather_freshness_fresh
-        ForecastFreshness.STALE -> R.string.weather_freshness_stale
-        ForecastFreshness.EXPIRED -> R.string.weather_freshness_expired
-    }
-    val color = when (freshness) {
-        ForecastFreshness.FRESH -> MaterialTheme.colorScheme.primary
-        ForecastFreshness.STALE -> MaterialTheme.colorScheme.tertiary
-        ForecastFreshness.EXPIRED -> MaterialTheme.colorScheme.error
-    }
-    Text(
-        text = stringResource(label),
-        color = color,
-        style = MaterialTheme.typography.labelSmall,
-    )
+private fun ForecastFreshness.labelRes(): Int = when (this) {
+    ForecastFreshness.FRESH -> R.string.weather_freshness_fresh
+    ForecastFreshness.STALE -> R.string.weather_freshness_stale
+    ForecastFreshness.EXPIRED -> R.string.weather_freshness_expired
+}
+
+private fun ForecastFreshness.tone(): FreshnessTone = when (this) {
+    ForecastFreshness.FRESH -> FreshnessTone.POSITIVE
+    ForecastFreshness.STALE -> FreshnessTone.WARNING
+    ForecastFreshness.EXPIRED -> FreshnessTone.NEGATIVE
 }
 
 private fun WeatherFailure.messageRes(): Int = when (this) {

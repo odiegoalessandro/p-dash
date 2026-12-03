@@ -24,6 +24,27 @@ fun DashboardSectionCard(
     extras: SectionExtras = SectionExtras(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    DashboardSectionCard(
+        title = SectionTitle(text = title),
+        modifier = modifier,
+        hostActions = hostActions,
+        extras = extras,
+        content = content,
+    )
+}
+
+/**
+ * [DashboardSectionCard] overload that renders a leading [SectionTitle.icon]
+ * before the title text.
+ */
+@Composable
+fun DashboardSectionCard(
+    title: SectionTitle,
+    modifier: Modifier = Modifier,
+    hostActions: SectionHostActions? = null,
+    extras: SectionExtras = SectionExtras(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     SectionCard(
         title = title,
         modifier = modifier,

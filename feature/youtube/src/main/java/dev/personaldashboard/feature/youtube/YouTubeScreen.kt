@@ -33,9 +33,12 @@ import coil.compose.AsyncImage
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
 import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
+import dev.personaldashboard.core.designsystem.components.FreshnessSignal
+import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
+import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.youtube.YouTubeFreshness
 
 /**
@@ -51,7 +54,10 @@ fun YouTubeScreen(
     hostActions: SectionHostActions? = null,
 ) {
     DashboardSectionCard(
-        title = stringResource(R.string.youtube_title),
+        title = SectionTitle(
+            text = stringResource(R.string.youtube_title),
+            icon = Icons.Filled.PlayArrow,
+        ),
         modifier = modifier,
         hostActions = hostActions,
         extras = SectionExtras(
@@ -119,7 +125,9 @@ private fun CachedContent(state: YouTubeUiState, actions: YouTubeActions) {
             onAction = actions.onRefresh,
         )
     } else {
-        CacheStatus(state = state)
+        if (state.failure == null) {
+            CacheStatus(state = state)
+        }
         state.groups.forEach { group -> ChannelGroup(group = group) }
     }
 }
@@ -155,40 +163,25 @@ private fun ChannelFilter(state: YouTubeUiState, onSelectChannel: (String?) -> U
 
 @Composable
 private fun CacheStatus(state: YouTubeUiState) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-    ) {
-        state.freshness?.let { freshness -> FreshnessBadge(freshness = freshness) }
-        state.updatedAtLabel?.let { label ->
-            Text(
-                text = stringResource(R.string.youtube_updated_at, label),
-                style = MaterialTheme.typography.labelSmall,
-            )
-        }
+    state.freshness?.let { freshness ->
+        FreshnessSignal(
+            label = stringResource(
+                when (freshness) {
+                    YouTubeFreshness.EMPTY -> R.string.youtube_freshness_empty
+                    YouTubeFreshness.FRESH -> R.string.youtube_freshness_fresh
+                    YouTubeFreshness.STALE -> R.string.youtube_freshness_stale
+                    YouTubeFreshness.EXPIRED -> R.string.youtube_freshness_expired
+                },
+            ),
+            tone = when (freshness) {
+                YouTubeFreshness.EMPTY -> FreshnessTone.NEUTRAL
+                YouTubeFreshness.FRESH -> FreshnessTone.POSITIVE
+                YouTubeFreshness.STALE -> FreshnessTone.WARNING
+                YouTubeFreshness.EXPIRED -> FreshnessTone.NEGATIVE
+            },
+            timestamp = state.updatedAtLabel,
+        )
     }
-}
-
-@Composable
-private fun FreshnessBadge(freshness: YouTubeFreshness) {
-    val label = when (freshness) {
-        YouTubeFreshness.EMPTY -> R.string.youtube_freshness_empty
-        YouTubeFreshness.FRESH -> R.string.youtube_freshness_fresh
-        YouTubeFreshness.STALE -> R.string.youtube_freshness_stale
-        YouTubeFreshness.EXPIRED -> R.string.youtube_freshness_expired
-    }
-    val color = when (freshness) {
-        YouTubeFreshness.EMPTY -> MaterialTheme.colorScheme.onSurfaceVariant
-        YouTubeFreshness.FRESH -> MaterialTheme.colorScheme.primary
-        YouTubeFreshness.STALE -> MaterialTheme.colorScheme.tertiary
-        YouTubeFreshness.EXPIRED -> MaterialTheme.colorScheme.error
-    }
-    Text(
-        text = stringResource(label),
-        color = color,
-        style = MaterialTheme.typography.labelSmall,
-    )
 }
 
 @Composable

@@ -28,9 +28,12 @@ import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
 import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
+import dev.personaldashboard.core.designsystem.components.FreshnessSignal
+import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
+import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.model.NewsCategory
 import dev.personaldashboard.core.news.model.NewsFreshness
@@ -48,7 +51,10 @@ fun NewsScreen(
     hostActions: SectionHostActions? = null,
 ) {
     DashboardSectionCard(
-        title = stringResource(R.string.news_title),
+        title = SectionTitle(
+            text = stringResource(R.string.news_title),
+            icon = Icons.Filled.List,
+        ),
         modifier = modifier,
         hostActions = hostActions,
         extras = SectionExtras(
@@ -99,13 +105,13 @@ private fun NewsContent(state: NewsUiState, actions: NewsActions) {
             Spacer(modifier = Modifier.height(height = 12.dp))
         }
     }
-    state.updatedAtLabel?.let { label ->
-        Text(
-            text = stringResource(R.string.news_updated_at, label),
-            style = MaterialTheme.typography.labelSmall,
+    if (state.failure == null) {
+        FreshnessSignal(
+            label = state.freshness?.let { freshness -> stringResource(freshness.labelRes()) },
+            tone = state.freshness?.tone() ?: FreshnessTone.NEUTRAL,
+            timestamp = state.updatedAtLabel,
         )
     }
-    state.freshness?.let { freshness -> FreshnessBadge(freshness = freshness) }
     state.failure?.let { failure ->
         ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
     }
