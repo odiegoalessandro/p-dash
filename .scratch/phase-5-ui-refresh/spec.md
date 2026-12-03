@@ -17,8 +17,9 @@ change the baseline or add business scope.
 ## Out of scope
 
 - New data sources, synchronization policy, conflict handling, notifications.
-- The data-bearing "Brief" widget — that is **Phase 6** and needs its own
-  explicit R3.02 amendment before any code.
+- The data-bearing "Brief" widget — that is **Phase 7** and needs its own
+  explicit R3.02 amendment before any code (approved by the owner on 2026-12-03;
+  Phase 6 is the incremental UI polish in between).
 - Any change to the baseline in `PROJECT_PLAN.md`.
 
 Summaries and the sync chip read **existing** state only; no business logic is
