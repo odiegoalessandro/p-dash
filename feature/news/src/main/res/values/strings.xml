@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="news_title">Notícias</string>
-    <string name="news_refresh">Atualizar</string>
-    <string name="news_refreshing">Atualizando…</string>
     <string name="news_loading">Carregando notícias…</string>
     <string name="news_empty">Nenhuma notícia disponível. Toque em Atualizar.</string>
     <string name="news_empty_action">Atualizar agora</string>

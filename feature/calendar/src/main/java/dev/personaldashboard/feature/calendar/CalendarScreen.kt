@@ -18,6 +18,7 @@ import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
@@ -45,17 +46,7 @@ fun CalendarScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = calendarSummary(state = state)) },
             headerActions = {
-                TextButton(onClick = actions.onRefresh, enabled = !state.isRefreshing) {
-                    Text(
-                        text = stringResource(
-                            id = if (state.isRefreshing) {
-                                R.string.calendar_refreshing
-                            } else {
-                                R.string.calendar_refresh
-                            },
-                        ),
-                    )
-                }
+                SectionRefreshAction(refreshing = state.isRefreshing, onRefresh = actions.onRefresh)
                 SectionSettingsAction(onOpenSettings = actions.onOpenSettings)
             },
         ),

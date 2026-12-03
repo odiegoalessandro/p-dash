@@ -23,6 +23,7 @@ import dev.personaldashboard.core.designsystem.components.FreshnessSignal
 import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
@@ -55,17 +56,7 @@ fun WeatherScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = weatherSummary(state = state)) },
             headerActions = {
-                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                    Text(
-                        text = stringResource(
-                            if (state.refreshing) {
-                                R.string.weather_refreshing
-                            } else {
-                                R.string.weather_refresh
-                            },
-                        ),
-                    )
-                }
+                SectionRefreshAction(refreshing = state.refreshing, onRefresh = actions.onRefresh)
             },
         ),
     ) {

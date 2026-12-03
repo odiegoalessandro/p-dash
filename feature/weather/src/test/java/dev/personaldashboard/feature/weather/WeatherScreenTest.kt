@@ -1,6 +1,7 @@
 package dev.personaldashboard.feature.weather
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.FRESHNESS_SIGNAL_TAG
+import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_TITLE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
@@ -123,10 +125,17 @@ class WeatherScreenTest {
             actions = WeatherActions(onRefresh = { refreshed = true }),
         )
 
-        composeRule.onNodeWithText(text = REFRESH).performClick()
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).performClick()
         composeRule.waitForIdle()
 
         assertTrue(refreshed)
+    }
+
+    @Test
+    fun disablesRefreshWhileARefreshIsRunning() {
+        setScreen(WeatherUiState(loading = false, refreshing = true))
+
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).assertIsNotEnabled()
     }
 
     private fun setScreen(
@@ -147,7 +156,6 @@ class WeatherScreenTest {
         const val EMPTY_ACTION = "Atualizar agora"
         const val NO_DATA = "Sem dados"
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo os dados salvos."
-        const val REFRESH = "Atualizar"
 
         val SOROCABA = WeatherLocationUi(
             id = "sorocaba",

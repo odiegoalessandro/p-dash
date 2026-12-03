@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="weather_title">Clima</string>
-    <string name="weather_refresh">Atualizar</string>
-    <string name="weather_refreshing">Atualizando…</string>
     <string name="weather_loading">Carregando previsão…</string>
     <string name="weather_empty">Nenhuma previsão disponível. Toque em Atualizar.</string>
     <string name="weather_empty_action">Atualizar agora</string>

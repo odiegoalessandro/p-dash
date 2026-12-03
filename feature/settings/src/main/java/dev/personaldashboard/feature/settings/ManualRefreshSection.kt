@@ -20,6 +20,39 @@ import dev.personaldashboard.core.designsystem.components.SectionCard
 @Composable
 fun ManualRefreshSection(viewModel: ManualRefreshViewModel = viewModel()) {
     val hasAccount by viewModel.hasAccount.collectAsStateWithLifecycle()
+    ManualRefreshContent(
+        hasAccount = hasAccount,
+        actions = ManualRefreshActions(
+            onRefreshWeather = viewModel::refreshWeather,
+            onRefreshNews = viewModel::refreshNews,
+            onRefreshTasks = viewModel::refreshTasks,
+            onRefreshCalendar = viewModel::refreshCalendar,
+            onRefreshYouTube = viewModel::refreshYouTube,
+            onRefreshAll = viewModel::refreshAll,
+        ),
+    )
+}
+
+/**
+ * Manual refresh callbacks, grouped so [ManualRefreshContent] stays stateless and
+ * testable without the Hilt view model.
+ */
+data class ManualRefreshActions(
+    val onRefreshWeather: () -> Unit,
+    val onRefreshNews: () -> Unit,
+    val onRefreshTasks: () -> Unit,
+    val onRefreshCalendar: () -> Unit,
+    val onRefreshYouTube: () -> Unit,
+    val onRefreshAll: () -> Unit,
+)
+
+/**
+ * The single home for manual refresh. Integrations that need Google authorization
+ * (tasks, calendar, YouTube) stay disabled until [hasAccount] is true; weather and
+ * news always refresh.
+ */
+@Composable
+fun ManualRefreshContent(hasAccount: Boolean, actions: ManualRefreshActions) {
     SectionCard(title = stringResource(R.string.settings_refresh_title)) {
         if (!hasAccount) {
             Text(
@@ -30,31 +63,31 @@ fun ManualRefreshSection(viewModel: ManualRefreshViewModel = viewModel()) {
         Column(verticalArrangement = Arrangement.spacedBy(space = 8.dp)) {
             RefreshButton(
                 labelRes = R.string.settings_refresh_weather,
-                onClick = viewModel::refreshWeather,
+                onClick = actions.onRefreshWeather,
                 enabled = true,
             )
             RefreshButton(
                 labelRes = R.string.settings_refresh_news,
-                onClick = viewModel::refreshNews,
+                onClick = actions.onRefreshNews,
                 enabled = true,
             )
             RefreshButton(
                 labelRes = R.string.settings_refresh_tasks,
-                onClick = viewModel::refreshTasks,
+                onClick = actions.onRefreshTasks,
                 enabled = hasAccount,
             )
             RefreshButton(
                 labelRes = R.string.settings_refresh_calendar,
-                onClick = viewModel::refreshCalendar,
+                onClick = actions.onRefreshCalendar,
                 enabled = hasAccount,
             )
             RefreshButton(
                 labelRes = R.string.settings_refresh_youtube,
-                onClick = viewModel::refreshYouTube,
+                onClick = actions.onRefreshYouTube,
                 enabled = hasAccount,
             )
             Button(
-                onClick = viewModel::refreshAll,
+                onClick = actions.onRefreshAll,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = stringResource(R.string.settings_refresh_all))

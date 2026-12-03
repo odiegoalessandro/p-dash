@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tasks_title">Tarefas</string>
-    <string name="tasks_refresh">Atualizar</string>
-    <string name="tasks_refreshing">Atualizando…</string>
     <string name="tasks_loading">Carregando tarefas…</string>
     <string name="tasks_new">Nova tarefa</string>
     <string name="tasks_edit">Editar tarefa</string>

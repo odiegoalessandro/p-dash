@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="youtube_title">YouTube</string>
-    <string name="youtube_refresh">Atualizar</string>
-    <string name="youtube_refreshing">Atualizando…</string>
     <string name="youtube_loading">Carregando vídeos…</string>
     <string name="youtube_empty">Nenhum vídeo recente dos canais inscritos.</string>
     <string name="youtube_empty_action">Atualizar agora</string>

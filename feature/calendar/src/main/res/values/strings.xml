@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="calendar_title">Agenda</string>
-    <string name="calendar_refresh">Atualizar</string>
-    <string name="calendar_refreshing">Atualizando…</string>
     <string name="calendar_no_account">Entre com sua conta Google para ver a agenda.</string>
     <string name="calendar_empty">Nenhum evento nesta semana.</string>
     <plurals name="calendar_summary_events">
