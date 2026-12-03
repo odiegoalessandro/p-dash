@@ -1,5 +1,6 @@
 package dev.personaldashboard.feature.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,15 +11,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +29,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.common.preferences.DashboardSection
 import dev.personaldashboard.core.common.preferences.ThemeMode
 import dev.personaldashboard.core.designsystem.components.SectionCard
+import dev.personaldashboard.core.designsystem.theme.LocalPDashDarkTheme
+import dev.personaldashboard.core.designsystem.theme.PDashGradients
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 
 /**
@@ -53,48 +59,64 @@ fun SettingsScreen(
     var integrationsExpanded by rememberSaveable { mutableStateOf(false) }
     var appearanceExpanded by rememberSaveable { mutableStateOf(false) }
     var notificationsExpanded by rememberSaveable { mutableStateOf(false) }
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(all = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(space = 12.dp),
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.settings_title),
-                modifier = Modifier.weight(weight = 1f),
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            TextButton(onClick = onClose) {
-                Text(text = stringResource(R.string.settings_close))
-            }
-        }
-        SettingsGroup(
-            title = stringResource(R.string.settings_group_account),
-            expanded = accountExpanded,
-            onToggle = { accountExpanded = !accountExpanded },
-            content = sections.account,
-        )
-        SettingsGroup(
-            title = stringResource(R.string.settings_group_integrations),
-            expanded = integrationsExpanded,
-            onToggle = { integrationsExpanded = !integrationsExpanded },
-            content = sections.integrations,
-        )
-        SettingsGroup(
-            title = stringResource(R.string.settings_appearance_title),
-            expanded = appearanceExpanded,
-            onToggle = { appearanceExpanded = !appearanceExpanded },
+        Column(
+            modifier = Modifier
+                .background(brush = PDashGradients.backgroundBrush(dark = LocalPDashDarkTheme.current))
+                .verticalScroll(rememberScrollState())
+                .padding(all = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(space = 12.dp),
         ) {
-            AppearanceSection(state = state, actions = actions)
-            SectionsOrderSection(state = state, actions = actions)
+            SettingsHeader(onClose = onClose)
+            SettingsGroup(
+                title = stringResource(R.string.settings_group_account),
+                expanded = accountExpanded,
+                onToggle = { accountExpanded = !accountExpanded },
+                content = sections.account,
+            )
+            SettingsGroup(
+                title = stringResource(R.string.settings_group_integrations),
+                expanded = integrationsExpanded,
+                onToggle = { integrationsExpanded = !integrationsExpanded },
+                content = sections.integrations,
+            )
+            SettingsGroup(
+                title = stringResource(R.string.settings_appearance_title),
+                expanded = appearanceExpanded,
+                onToggle = { appearanceExpanded = !appearanceExpanded },
+            ) {
+                AppearanceSection(state = state, actions = actions)
+                SectionsOrderSection(state = state, actions = actions)
+            }
+            SettingsGroup(
+                title = stringResource(R.string.settings_notifications_title),
+                expanded = notificationsExpanded,
+                onToggle = { notificationsExpanded = !notificationsExpanded },
+                content = sections.notifications,
+            )
         }
-        SettingsGroup(
-            title = stringResource(R.string.settings_notifications_title),
-            expanded = notificationsExpanded,
-            onToggle = { notificationsExpanded = !notificationsExpanded },
-            content = sections.notifications,
+    }
+}
+
+@Composable
+private fun SettingsHeader(onClose: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(R.string.settings_title),
+            modifier = Modifier.weight(weight = 1f),
+            style = MaterialTheme.typography.headlineSmall.copy(
+                brush = PDashGradients.accentBrush(),
+            ),
         )
+        IconButton(onClick = onClose) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = stringResource(R.string.settings_close),
+            )
+        }
     }
 }
 
@@ -131,7 +153,7 @@ private fun SettingsGroup(
 
 @Composable
 private fun AppearanceSection(state: SettingsUiState, actions: SettingsActions) {
-    SectionCard(title = stringResource(R.string.settings_appearance_title)) {
+    SectionCard {
         Text(
             text = stringResource(R.string.settings_theme_label),
             style = MaterialTheme.typography.bodyMedium,

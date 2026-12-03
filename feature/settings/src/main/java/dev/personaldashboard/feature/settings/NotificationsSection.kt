@@ -37,7 +37,7 @@ fun NotificationsSection(state: SettingsUiState, actions: NotificationActions) {
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions.onRefreshPermission() }
 
-    SectionCard(title = stringResource(R.string.settings_notifications_title)) {
+    SectionCard {
         Text(
             text = stringResource(R.string.settings_notifications_description),
             style = MaterialTheme.typography.bodyMedium,
