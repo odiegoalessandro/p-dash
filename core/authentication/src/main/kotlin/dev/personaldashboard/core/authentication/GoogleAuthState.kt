@@ -27,4 +27,5 @@ enum class GoogleAuthFailure {
     DENIED,
     AUTHORIZATION_ERROR,
     MISSING_IDENTITY,
+    APP_NOT_REGISTERED,
 }

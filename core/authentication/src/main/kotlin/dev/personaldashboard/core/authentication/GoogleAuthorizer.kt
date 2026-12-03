@@ -33,5 +33,13 @@ sealed interface AuthorizationOutcome {
 
     data object Denied : AuthorizationOutcome
 
+    /**
+     * Play Services rejected the request because this installation is not a
+     * registered OAuth client (package + signing certificate SHA-1 missing from
+     * the Google Cloud project). Distinct from [Failed] so the UI can explain a
+     * configuration problem that retrying will never fix.
+     */
+    data object NotRegistered : AuthorizationOutcome
+
     data object Failed : AuthorizationOutcome
 }

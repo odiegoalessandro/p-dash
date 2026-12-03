@@ -108,6 +108,16 @@ class GoogleAuthSessionTest {
     }
 
     @Test
+    fun requestAccessMapsUnregisteredClientToAppNotRegistered() = runTest {
+        authorizer.authorizeOutcome = AuthorizationOutcome.NotRegistered
+
+        val state = session.requestAccess(activity, setOf(TEST_FEATURE_SCOPE))
+
+        assertEquals(GoogleAuthState.Failed(GoogleAuthFailure.APP_NOT_REGISTERED), state)
+        assertNull(session.accessToken())
+    }
+
+    @Test
     fun requestAccessFailsWithMissingIdentityWhenSubjectIsAbsent() = runTest {
         authorizer.authorizeOutcome =
             AuthorizationOutcome.Granted(TEST_TOKEN, setOf(TEST_FEATURE_SCOPE))

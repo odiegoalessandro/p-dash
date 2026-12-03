@@ -4,7 +4,8 @@ PDash is backendless: authorization is performed by Google Play Services
 `AuthorizationClient`. The Android OAuth client is identified at runtime by
 package name plus signing-certificate SHA-1, so **no client ID, client secret or
 token is stored in this repository** and the app builds without any of these
-steps. Until the console is configured, authorization simply fails with
+steps. Until the console is configured, authorization fails with
+`GoogleAuthFailure.APP_NOT_REGISTERED` (missing OAuth client) or
 `GoogleAuthFailure.AUTHORIZATION_ERROR` / a consent prompt, never a build error.
 
 ## 1. Google Cloud project
@@ -68,7 +69,38 @@ distribution; personal use with test users does not.
    `hasResolution()` is returned instead, the UI must surface the consent
    `PendingIntent` (revoked access or a missing scope).
 
-## 5. Secret hygiene
+## 5. Troubleshooting: "app not registered" (`UNREGISTERED_ON_API_CONSOLE`)
+
+Symptom: the account picker opens, an account is chosen, and the app then shows
+**"Não foi possível autorizar: este app não está registrado no Google Cloud…"**
+(`GoogleAuthFailure.APP_NOT_REGISTERED`). Logcat shows GmsCore reporting:
+
+```
+[GetTokenResponseHandler] Server returned error: This android application is not
+registered to use OAuth2.0, please confirm the package name and SHA-1 certificate
+fingerprint match what you registered in Google Developer Console.
+… [status=UNREGISTERED_ON_API_CONSOLE]
+```
+
+This is a console configuration problem, not an app bug; no code change can
+bypass it. Verify all three:
+
+1. **Package name** — `dev.personaldashboard` (the current build sets no
+   `applicationIdSuffix`, so debug and release share the package).
+2. **Signing SHA-1** — run `./gradlew signingReport` and register the `SHA1` of
+   the variant actually installed. The standard debug keystore on the owner's
+   machine yields:
+   `15:09:E8:19:BF:53:5C:CF:C7:D5:D6:60:4A:F5:C1:63:02:50:90:2E`.
+   Release builds are signed with a different key, so register the release
+   SHA-1 as a **second** Android OAuth client in the same project.
+3. **The OAuth client exists** — **APIs & Services → Credentials → Create
+   credentials → OAuth client ID → Android**, with the package and SHA-1 above.
+
+Also confirm the consent screen is configured (**External**, account under
+**Test users**) and the required APIs/scopes are enabled (sections 1–2). Changes
+in the console can take a few minutes to propagate; force-stop the app and retry.
+
+## 6. Secret hygiene
 
 - Never commit `google-services.json`, OAuth client secrets, keystores or tokens.
 - Release signing material stays in CI secrets/local properties, never in the

@@ -83,6 +83,16 @@ class GoogleAuthSessionLifecycleTest {
     }
 
     @Test
+    fun completeConsentMapsUnregisteredClientToAppNotRegistered() = runTest {
+        authorizer.consentOutcome = AuthorizationOutcome.NotRegistered
+
+        val state = session.completeConsent(activity, Intent(), GoogleScopes.IDENTITY)
+
+        assertEquals(GoogleAuthState.Failed(GoogleAuthFailure.APP_NOT_REGISTERED), state)
+        assertNull(session.accessToken())
+    }
+
+    @Test
     fun invalidateTokenClearsCachedTokenAndNotifiesAuthorizer() = runTest {
         signIn()
 
