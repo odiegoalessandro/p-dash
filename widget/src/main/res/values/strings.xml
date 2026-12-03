@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">PDash</string>
+    <string name="widget_description">Abre o painel PDash</string>
+    <string name="widget_content_description">Abrir o dashboard PDash</string>
+</resources>
