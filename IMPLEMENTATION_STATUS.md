@@ -14,7 +14,7 @@
 
 **Fase 4 — Integrações (roadmap item 5): autorizada pelo proprietário em 2026-12-02 e aceita localmente em 2026-12-02.** Tickets 01–11 definidos em [`.scratch/phase-4-integrations/issues/`](.scratch/phase-4-integrations/issues/); especificações de fontes oficiais em [`.scratch/phase-4-integrations/specs/`](.scratch/phase-4-integrations/specs/). A fase cobre a fundação de rede, autorização Google, schema Room v3, clima, notícias, YouTube, Google Tasks, Google Calendar, notificações/lembretes, costura de UI/settings e o aceite integrado.
 
-**O roadmap item 6 (validação final em aparelho e APK assinado) não começa sem nova autorização explícita do proprietário.**
+**Roadmap item 6 (testes integrados, revisão de segurança, validação em dispositivo e APK assinado): autorizado pelo proprietário e executado localmente em 2026-12-03.** Validação em emulador API 37, suíte instrumentada e gate completo verdes; a assinatura do APK e o smoke test com conta Google real continuam dependendo do proprietário (keystore e conta). Ver [Item 6 do roadmap](#item-6-do-roadmap--testes-integrados-revisão-de-segurança-validação-em-dispositivo-e-apk-assinado).
 
 ## Rastreabilidade de tickets
 
@@ -613,7 +613,27 @@ A revisão de segurança confirmou: cliente HTTPS-only (todas as `connectionSpec
 
 Cenários transversais comprovados por suítes verdes: CRUD offline de tarefas/calendário com outbox atômica; outbox sobrevivendo ao fechamento/reabertura do banco e à morte de processo; perda de rede no meio da sincronização; prevenção de criação duplicada e tratamento de resposta ambígua; 401/reautorização; troca de conta/logout com isolamento da outbox; expiração de cache e supressão de dados obsoletos; negação de permissão de notificação; migração v2→v3 preservando dados.
 
-**Pendências externas (requerem o proprietário, não bloqueiam o aceite local):** instalação do APK em aparelho Android 10+ (AC01/AC06), smoke test com conta Google real e revisão visual de tema/ordem, PR/merge/tag em `main` protegida e smoke test do APK assinado (AC10). O trabalho **para explicitamente antes do item 6 do roadmap**; validação final em aparelho e assinatura exigem autorização explícita do proprietário.
+**Pendências externas (requerem o proprietário):** smoke test com conta Google real, PR/merge/tag em `main` protegida e smoke test do APK **assinado** (AC10). A instalação e a validação em dispositivo já foram executadas localmente (item 6).
+
+## Item 6 do roadmap — Testes integrados, revisão de segurança, validação em dispositivo e APK assinado
+
+Autorizado pelo proprietário em 2026-12-03 (levantando a parada explícita registrada no aceite da Fase 4). Execução local concluída no mesmo dia; a assinatura e o smoke test com conta real permanecem com o proprietário.
+
+**Dispositivo.** Emulador `Medium_Phone_API_37.0` (Google APIs Play Store, x86_64, Android API 37), iniciado headless em `emulator-5554`, 1080×2400 px @ 420 dpi (411×914 dp). Nenhum emulador novo precisou ser baixado; o AVD já existente foi reutilizado.
+
+**Testes instrumentados.** `./gradlew :app:connectedDebugAndroidTest --console=plain` → `BUILD SUCCESSFUL in 32s`; **5 testes, 0 falhas, 0 erros, 0 ignorados** (`MainActivityTest` 4 + `DashboardWidgetLaunchTest` 1). O painel flutuante abre em janela de diálogo `[55,360][1025,2040]` px, renderiza as cinco seções e fecha por voltar e pelo botão Fechar.
+
+**Gate completo.** `./gradlew qualityCheck verifyCoverage integrationTest :app:assembleDebug :app:testDebugUnitTest --console=plain` → `BUILD SUCCESSFUL in 1m 13s`, `1209 actionable tasks: 116 executed, 1093 up-to-date`. **735 testes unitários** (21 módulos com resultados) e **70 testes de integração**, 0 falhas, 0 erros, 0 ignorados; Detekt 0 findings; Lint sem erros; cobertura de linha inalterada entre 86,1% e 99,4% nos 11 módulos de lógica (authentication 192/223, calendar 789/850, database 709/734, model 166/167, network 55/56, news 554/572, notifications 219/252, synchronization 490/529, tasks 522/578, weather 407/430, youtube 365/412). Nenhum gate foi baixado e nenhum teste foi removido ou enfraquecido.
+
+**Defeito real encontrado e corrigido na validação.** O teste instrumentado `displayEveryDashboardSection` falhou de forma determinística em "Tarefas": o cabeçalho da seção tinha as três ações da feature ("Listas", "Atualizar", "Nova tarefa") mais os três controles do host na mesma `Row`; a 411 dp de largura a soma ultrapassava o espaço disponível, o título ponderado "Tarefas" ficava com largura **0 px** e o botão de recolher era cortado (inutilizável). A árvore de semântica do emulador confirmou o nó `Text='[Tarefas]'` com `l=84, r=84`. Correção em produção: `SectionCard` passou a separar o título + controles do host (linha do título) das ações da feature (linha própria em `FlowRow`, que quebra em vez de cortar). Regressão adicionada em `SectionHeaderLayoutTest` (Robolectric, largura 320 dp): falha no layout antigo e passa no corrigido. O título de todas as seções e o controle de recolher voltaram a ser visíveis, e os 5 testes instrumentados passaram.
+
+**Validação manual em aparelho.** APK debug instalado (`adb install -r app/build/outputs/apk/debug/app-debug.apk`), `MainActivity` aberta e hierarquia de UI capturada: cabeçalho PDash/Ajustes/Fechar, seção Clima com dados reais (Sorocaba 20 °C, Santo Amaro 18 °C, "Atualizado às 07:08", atribuição Open-Meteo CC BY 4.0) e início de Notícias, sem tela em branco nem bloqueio por rede.
+
+**APK assinado (pendente do proprietário).** `./gradlew :app:assembleRelease` gera o APK **não assinado** com sucesso sem segredos (a configuração de assinatura só lê `PDASH_RELEASE_KEYSTORE`, `PDASH_RELEASE_KEYSTORE_PASSWORD`, `PDASH_RELEASE_KEY_ALIAS` e `PDASH_RELEASE_KEY_PASSWORD` do ambiente). Para produzir o APK assinado: criar o keystore, exportar as quatro variáveis localmente ou cadastrar `RELEASE_KEYSTORE_BASE64`/senhas/alias nas *secrets* do environment `release` do GitHub, e publicar a tag `v*` — o workflow [`release.yml`](.github/workflows/release.yml) decodifica o keystore, builda `:app:assembleRelease` e valida com `apksigner verify --print-certs`. Passo a passo em [`.github/RELEASE_SIGNING.md`](.github/RELEASE_SIGNING.md). Nenhuma credencial é inventada nem versionada.
+
+**Revisão de segurança.** Repetida sobre o diff: sem segredos/tokens/keystores ou `google-services.json` no repositório ou nos logs; `allowBackup="false"`; cliente HTTPS-only; parser de feed sem `<!DOCTYPE` (XXE); escopos OAuth mínimos e incrementais; sem telemetria; workflow de PR sem `secrets.*`. O pré-requisito manual de OAuth continua documentado em [`docs/oauth-google-setup.md`](docs/oauth-google-setup.md).
+
+**Pré-requisitos externos restantes (proprietário):** smoke test com conta Google real em aparelho, geração/publicação do APK assinado por tag, e PR/merge/tag em `main` protegida (AC10).
 
 ## Rastreabilidade de tickets da Fase 4 (Integrações)
 

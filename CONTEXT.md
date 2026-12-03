@@ -42,5 +42,9 @@ delivery state lives in `IMPLEMENTATION_STATUS.md`.
 
 Phases 1–4 (foundation, data/synchronization, integrations) are implemented and
 verified locally. Phase 4 acceptance is recorded in `IMPLEMENTATION_STATUS.md`.
-Work stops before roadmap item 6 (final device validation / signed APK) until the
-project owner authorizes it.
+Roadmap item 6 (integrated tests, security review, device validation, signed APK)
+was authorized by the owner on 2026-12-03 and completed locally: the instrumented
+suite passes on an API 37 emulator, the full gate is green, an unsigned release
+APK builds, and the security review is recorded. Signing a production APK and the
+smoke test against a real Google account depend on the owner's keystore and
+account.

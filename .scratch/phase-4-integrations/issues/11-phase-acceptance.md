@@ -1,6 +1,6 @@
 # 11 — Integrations phase acceptance
 
-**What to build:** Integrated verification of every phase-4 integration, the full quality gate, security review, and the recorded phase verdict with the stop before the next roadmap item.
+**What to build:** Integrated verification of every phase-4 integration, the full quality gate, security review, and the recorded phase verdict. Roadmap item 6 (integrated tests, security review, device validation, signed APK) was authorized and executed locally on 2026-12-03.
 
 **Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10.
 
@@ -10,14 +10,14 @@
 - [x] Cross-cutting scenario tests: offline create/edit for tasks and calendar, process death with pending outbox, network loss mid-sync, duplicate prevention, expired authorization, account switch/logout isolation, cache expiry/stale protection, notification permission denial, failed migration
 - [x] Security review: HTTPS-only enforcement, no secrets/tokens/keystores in repo or logs, backup disabled for sensitive data, safe XML parsing (XXE) regression, minimal and incremental OAuth scopes
 - [x] Manual OAuth prerequisite documented as exact steps (client registration, consent screen, testing users); app builds and runs without OAuth secrets
-- [x] `IMPLEMENTATION_STATUS.md`, this tracker and `CONTEXT.md` updated with the phase verdict and the explicit stop before roadmap item 6 (final device validation / signed APK)
+- [x] `IMPLEMENTATION_STATUS.md`, this tracker and `CONTEXT.md` updated with the phase verdict; roadmap item 6 authorized 2026-12-03, executed locally (emulator device validation + instrumented suite + full gate + unsigned release APK), signed APK and real-account smoke test left to the owner
 - [x] Verify every acceptance criterion AC01–AC10 that this phase is responsible for, recording evidence per criterion
 
 **Acceptance**
 
 - The phase gate is green with real evidence; no coverage requirement was lowered and no test was weakened or removed.
 - The app runs offline-first end to end: cached data renders, pending mutations survive restarts, and integration failures degrade to actionable states.
-- Work stops before roadmap item 6; final device validation and signing require explicit owner authorization.
+- Roadmap item 6 was authorized by the owner and completed locally: instrumented suite green on an API 37 emulator, full gate green, unsigned release APK built, security review recorded. Signing a production APK and the real-Google-account smoke test require the owner's keystore and account.
 
 **Resultados reais**
 
@@ -65,4 +65,4 @@ Pré-requisito manual de OAuth: documentado em `docs/oauth-google-setup.md` (pro
 
 Ajuste de UX da conta Google (verificado): o painel `GoogleAccountSection` agora oferece as três autorizações incrementais — Tarefas, Agenda e **YouTube** (`GoogleAccountViewModel.authorizeYouTube` com `GoogleScopes.YOUTUBE`), além de conectar/desconectar. As mensagens de estado do YouTube em PT-BR orientam a abrir Ajustes e tocar em "Autorizar YouTube". O logout revoga também o escopo `youtube.readonly` (`GoogleAuthSession.ALL_SCOPES`), coberto por `GoogleAuthSessionLifecycleTest`. Evidência: `:core:authentication:testDebugUnitTest` + `:feature:settings:compileDebugKotlin` + `:feature:youtube:compileDebugKotlin` → `BUILD SUCCESSFUL`; gate completo reexecutado → `BUILD SUCCESSFUL in 1m 36s`, 734 unitários e 70 de integração sem falhas.
 
-Pendências externas (requerem o proprietário): instalação do APK em aparelho Android 10+ (AC01/AC06), smoke test com conta Google real, revisão manual de theme/ordem em aparelho, PR/merge/tag e APK assinado (AC10). **Parada explícita antes do item 6 do roadmap.**
+Pendências externas (requerem o proprietário): gate completo em aparelho Android 10+ (AC01/AC06) já validado localmente no emulador API 37 em 2026-12-03 (suíte instrumentada 5/5 verde, defeito de layout do cabeçalho da seção Tarefas corrigido com regressão); ainda faltam o smoke test com conta Google real, a revisão manual de theme/ordem em aparelho, o PR/merge/tag e o **APK assinado** (AC10), que depende da keystore do proprietário (`PDASH_RELEASE_*` ou environment `release`). Ver a seção "Item 6 do roadmap" em `IMPLEMENTATION_STATUS.md`.
