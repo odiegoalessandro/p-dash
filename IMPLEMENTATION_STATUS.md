@@ -1,8 +1,8 @@
 # PDash — Status da implementação
 
 > Documento vivo. Atualizado a cada fronteira de ticket/fase.
-> Fonte de verdade de decisões: [`PROJECT_PLAN.md`](PROJECT_PLAN.md) (baseline 1.0.0).
-> Rastreadores de tickets: [`.scratch/foundation/issues/`](.scratch/foundation/issues/), [`.scratch/phase-2-ui/issues/`](.scratch/phase-2-ui/issues/), [`.scratch/phase-3-data/issues/`](.scratch/phase-3-data/issues/) e [`.scratch/phase-4-integrations/issues/`](.scratch/phase-4-integrations/issues/).
+> Fonte de verdade de decisões: [`PROJECT_PLAN.md`](PROJECT_PLAN.md) (baseline 1.0.0, com a emenda R3.02 aprovada na versão 1.1.0).
+> Rastreadores de tickets: [`.scratch/foundation/issues/`](.scratch/foundation/issues/), [`.scratch/phase-2-ui/issues/`](.scratch/phase-2-ui/issues/), [`.scratch/phase-3-data/issues/`](.scratch/phase-3-data/issues/), [`.scratch/phase-4-integrations/issues/`](.scratch/phase-4-integrations/issues/), [`.scratch/phase-5-ui-refresh/`](.scratch/phase-5-ui-refresh/), [`.scratch/phase-6-ui-polish/issues/`](.scratch/phase-6-ui-polish/issues/) e [`.scratch/phase-7-brief-widget/issues/`](.scratch/phase-7-brief-widget/issues/).
 
 ## Fase atual
 
@@ -15,6 +15,12 @@
 **Fase 4 — Integrações (roadmap item 5): autorizada pelo proprietário em 2026-12-02 e aceita localmente em 2026-12-02.** Tickets 01–11 definidos em [`.scratch/phase-4-integrations/issues/`](.scratch/phase-4-integrations/issues/); especificações de fontes oficiais em [`.scratch/phase-4-integrations/specs/`](.scratch/phase-4-integrations/specs/). A fase cobre a fundação de rede, autorização Google, schema Room v3, clima, notícias, YouTube, Google Tasks, Google Calendar, notificações/lembretes, costura de UI/settings e o aceite integrado.
 
 **Roadmap item 6 (testes integrados, revisão de segurança, validação em dispositivo e APK assinado): autorizado pelo proprietário e executado localmente em 2026-12-03.** Validação em emulador API 37, suíte instrumentada e gate completo verdes; a assinatura do APK e o smoke test com conta Google real continuam dependendo do proprietário (keystore e conta). Ver [Item 6 do roadmap](#item-6-do-roadmap--testes-integrados-revisão-de-segurança-validação-em-dispositivo-e-apk-assinado).
+
+**Fase 5 — UI refresh (design system, dashboard, settings): aceita localmente (2026-12-03).** Tickets T01–T07 concluídos e integrados por PRs squash-mergeados em `main` (último: T07, animação de recolhimento e estado acessível ao TalkBack). Cobre a decisão D1–D10 de `PROJECT_PLAN` R3.03/R3.02 (chrome)/R3.07 (superfície). A especificação e as decisões estão em [`.scratch/phase-5-ui-refresh/spec.md`](.scratch/phase-5-ui-refresh/spec.md). Ver [Rastreabilidade da Fase 5](#rastreabilidade-de-tickets-da-fase-5-ui-refresh).
+
+**Fase 6 — UI polish incremental: autorizada pelo proprietário em 2026-12-03.** Refinamento incremental da interface (chrome de Settings, grupos enriquecidos, tipografia, erros e vazios amigáveis, iconografia, controles desduplicados, refresh consolidado, pickers, limiares com unidades, semântica de sincronização, atribuição). Especificação em [`.scratch/phase-6-ui-polish/spec.md`](.scratch/phase-6-ui-polish/spec.md) e 13 tickets em [`.scratch/phase-6-ui-polish/issues/`](.scratch/phase-6-ui-polish/issues/).
+
+**Fase 7 — Widget Brief (com dados): autorizada pelo proprietário em 2026-12-03 via emenda explícita da R3.02 (PROJECT_PLAN v1.1.0).** Widget de tela inicial 2×2/4×2 com clima atual, próximo evento e pendências, lido somente de cache pelos repositórios existentes; toque abre o dashboard; widget 1×1 permanece inalterado. Especificação em [`.scratch/phase-7-brief-widget/spec.md`](.scratch/phase-7-brief-widget/spec.md) e seis tickets em [`.scratch/phase-7-brief-widget/issues/`](.scratch/phase-7-brief-widget/issues/).
 
 ## Rastreabilidade de tickets
 
@@ -650,6 +656,18 @@ Autorizado pelo proprietário em 2026-12-03 (levantando a parada explícita regi
 | 09 | Notificações e lembretes (`:core:notifications`) | Concluído (verificado); costura de produção no ticket 10 |
 | 10 | Settings, costura do dashboard e ativação de produção | Concluído (verificado) |
 | 11 | Aceite da fase de integrações | Concluído (verificado) |
+
+## Rastreabilidade de tickets da Fase 5 (UI refresh)
+
+| Ticket | Título | Status |
+|---|---|---|
+| 01 | Design tokens: paleta escura, gradientes, forma de cartão 16dp | Concluído |
+| 02 | Cartões filled tonal + cabeçalhos despoluídos (sem ↑/↓) | Concluído |
+| 03 | Resumos de seção recolhida + padrão curado de primeira abertura | Concluído |
+| 04 | Chrome do dashboard: cabeçalho icônico + gradiente de fundo | Concluído |
+| 05 | Chip discreto de sincronização/offline | Concluído |
+| 06 | Settings: quatro grupos recolhíveis | Concluído |
+| 07 | Polimento: animação de expandir/recolher, consistência de estado, acessibilidade e aceite | Concluído (PR #8) |
 
 ## Bloqueios
 

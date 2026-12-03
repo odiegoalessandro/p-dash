@@ -25,6 +25,7 @@ delivery state lives in `IMPLEMENTATION_STATUS.md`.
 |---|---|
 | **Account** | A signed-in Google identity, keyed by the stable `sub` claim from `userinfo` (`accountId`). Email and display name are display metadata only. |
 | **Dashboard section** | One visual card in the floating dashboard: Weather, News, YouTube, Tasks, Calendar. Order and expansion are user preferences. |
+| **Brief widget** | A 2×2/4×2 read-only home-screen Glance widget summarizing current weather, the next calendar event and the pending-task count from cached Room data; tapping opens the dashboard. Distinct from the 1×1 launcher widget. |
 | **Integration** | An external data source (Open-Meteo, RSS feeds, YouTube Data API v3, Google Tasks, Google Calendar). |
 | **Outbox operation** | A persisted pending mutation (`create`/`update`/`delete`) with a stable operation id and explicit sync state. |
 | **Sync state** | Lifecycle of an outbox operation (pending, in-flight, retry-scheduled, failed-permanent, ambiguous, done). |
@@ -48,3 +49,8 @@ suite passes on an API 37 emulator, the full gate is green, an unsigned release
 APK builds, and the security review is recorded. Signing a production APK and the
 smoke test against a real Google account depend on the owner's keystore and
 account.
+
+Phase 5 (UI refresh: collapsible sections with summaries, header chrome, grouped
+settings) was accepted locally on 2026-12-03. Phases 6 (incremental UI polish) and
+7 (data-bearing Brief widget) were authorized by the owner on 2026-12-03; the
+Phase 7 scope is the R3.02 amendment recorded in `PROJECT_PLAN.md` (version 1.1.0).
