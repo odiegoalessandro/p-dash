@@ -38,13 +38,15 @@ fun SettingsRoute(
         sections = SettingsSections(
             account = { GoogleAccountSection() },
             integrations = {
-                WeatherSettingsSection()
                 NewsSourcesSection()
                 TaskListsSection()
                 CalendarsSection()
                 ManualRefreshSection()
             },
-            notifications = { NotificationsSection(state = state, actions = notifications) },
+            notifications = {
+                NotificationsSection(state = state, actions = notifications)
+                WeatherSettingsSection()
+            },
         ),
         modifier = modifier,
     )
