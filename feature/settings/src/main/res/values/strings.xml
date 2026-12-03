@@ -10,8 +10,13 @@
     <string name="settings_group_integrations">Integrações</string>
     <string name="settings_group_expand">Expandir grupo</string>
     <string name="settings_group_collapse">Recolher grupo</string>
+    <string name="settings_group_state_expanded">Expandida</string>
+    <string name="settings_group_state_collapsed">Recolhida</string>
+    <string name="settings_account_summary">Conta Google e sessão</string>
+    <string name="settings_integrations_summary">Clima, notícias, tarefas e agenda</string>
 
     <string name="settings_appearance_title">Aparência</string>
+    <string name="settings_appearance_summary">Tema: %1$s</string>
     <string name="settings_theme_label">Tema</string>
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_theme_light">Claro</string>
@@ -29,6 +34,10 @@
     <string name="settings_move_down">Mover seção para baixo</string>
 
     <string name="settings_notifications_title">Notificações</string>
+    <string name="settings_notifications_summary_enabled">Habilitadas</string>
+    <string name="settings_notifications_summary_blocked">Bloqueadas</string>
+    <string name="settings_notifications_summary_required">Permissão pendente</string>
+    <string name="settings_notifications_summary_off">Desativadas</string>
     <string name="settings_notifications_description">Alertas de clima e lembretes usam notificações do sistema.</string>
     <string name="settings_notifications_enabled">Notificações habilitadas.</string>
     <string name="settings_notifications_blocked">As notificações estão bloqueadas nas configurações do sistema.</string>
