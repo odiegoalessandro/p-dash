@@ -22,8 +22,8 @@
     <string name="tasks_pending_item">Pendente</string>
     <string name="tasks_field_title">Título</string>
     <string name="tasks_field_notes">Notas</string>
-    <string name="tasks_field_due">Vencimento (AAAA-MM-DD)</string>
-    <string name="tasks_invalid_due">Use o formato AAAA-MM-DD.</string>
+    <string name="tasks_field_due">Vencimento</string>
+    <string name="tasks_clear_due">Limpar</string>
     <string name="tasks_failure_unauthorized">Sessão expirada. Autorize a conta novamente.</string>
     <string name="tasks_failure_quota">Cota diária do Google esgotada. Tente novamente amanhã.</string>
     <string name="tasks_failure_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>

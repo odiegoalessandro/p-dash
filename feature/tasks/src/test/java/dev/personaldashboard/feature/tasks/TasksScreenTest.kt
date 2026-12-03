@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -73,6 +74,37 @@ class TasksScreenTest {
     }
 
     @Test
+    fun dueDateUsesADatePicker() {
+        var changed: TaskEditorUi? = null
+        setScreen(
+            state = editorState(dueDateText = "2026-03-10"),
+            actions = TasksActions(onEditorChange = { changed = it }),
+        )
+
+        composeRule.onNodeWithTag(testTag = TASKS_DUE_FIELD_TAG).performClick()
+        composeRule.onNodeWithText(text = "15", substring = true).performClick()
+        composeRule.onNodeWithText(text = CONFIRM).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("2026-03-15", changed?.dueDateText)
+        assertEquals(false, changed?.invalidDueDate)
+    }
+
+    @Test
+    fun clearsTheDueDate() {
+        var changed: TaskEditorUi? = null
+        setScreen(
+            state = editorState(dueDateText = "2026-03-10"),
+            actions = TasksActions(onEditorChange = { changed = it }),
+        )
+
+        composeRule.onNodeWithText(text = CLEAR).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("", changed?.dueDateText)
+    }
+
+    @Test
     fun rendersSubscribedTasks() {
         setScreen(
             TasksUiState(
@@ -87,6 +119,14 @@ class TasksScreenTest {
         composeRule.onNodeWithText(text = TASK.title).assertExists()
     }
 
+    private fun editorState(dueDateText: String): TasksUiState = TasksUiState(
+        loading = false,
+        accountId = "account",
+        lists = listOf(TasksListUi(id = "l1", title = "Pessoal", isDefault = true)),
+        selectedListId = "l1",
+        editor = TaskEditorUi(title = "Pagar contas", dueDateText = dueDateText),
+    )
+
     private fun setScreen(
         state: TasksUiState,
         actions: TasksActions = TasksActions(),
@@ -100,6 +140,8 @@ class TasksScreenTest {
 
     private companion object {
         const val LISTS_LABEL = "Listas"
+        const val CONFIRM = "OK"
+        const val CLEAR = "Limpar"
 
         val TASK = TaskUi(
             id = "task-1",
