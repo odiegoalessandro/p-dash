@@ -4,6 +4,7 @@ import dev.personaldashboard.core.common.preferences.DashboardSection
 import dev.personaldashboard.core.common.preferences.ThemeMode
 import dev.personaldashboard.core.common.preferences.UiPreferences
 import dev.personaldashboard.core.common.preferences.UiPreferencesRepository
+import dev.personaldashboard.core.model.NewsCategory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -89,6 +90,8 @@ class DashboardViewModelTest {
         override val uiPreferences: Flow<UiPreferences> = preferences
 
         override suspend fun setThemeMode(themeMode: ThemeMode) = Unit
+
+        override suspend fun setSelectedNewsCategory(category: NewsCategory) = Unit
 
         override suspend fun setSectionExpanded(section: DashboardSection, expanded: Boolean) {
             sectionChanges += section to expanded
