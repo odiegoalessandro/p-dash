@@ -45,10 +45,15 @@
     <string name="settings_notifications_open_settings">Abrir configurações de notificação</string>
 
     <string name="settings_weather_title">Clima e alertas</string>
-    <string name="settings_weather_rain_threshold">Probabilidade de chuva (%)</string>
-    <string name="settings_weather_rain_window">Janela de chuva (horas)</string>
-    <string name="settings_weather_temp_low">Temperatura mínima (°C)</string>
-    <string name="settings_weather_temp_high">Temperatura máxima (°C)</string>
+    <string name="settings_weather_rain_threshold">Probabilidade de chuva</string>
+    <string name="settings_weather_rain_window">Janela de chuva</string>
+    <string name="settings_weather_temp_low">Temperatura mínima</string>
+    <string name="settings_weather_temp_high">Temperatura máxima</string>
+    <string name="settings_weather_percent_value">%1$d %%</string>
+    <string name="settings_weather_hours_value">%1$d h</string>
+    <string name="settings_weather_temperature_value">%1$s °C</string>
+    <string name="settings_weather_decrease">Diminuir %1$s</string>
+    <string name="settings_weather_increase">Aumentar %1$s</string>
 
     <string name="settings_news_title">Fontes de notícias</string>
     <string name="settings_news_empty">Nenhuma fonte configurada.</string>

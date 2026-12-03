@@ -12,18 +12,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/** Editable alert thresholds; a field that does not parse is never persisted. */
+private val DEFAULT_ALERTS = WeatherAlertSettings()
+
+/** Editable alert thresholds; every value stays inside the domain of its control. */
 data class WeatherSettingsUiState(
-    val rainThreshold: String = "",
-    val rainWindow: String = "",
-    val tempLow: String = "",
-    val tempHigh: String = "",
+    val rainThreshold: Int = DEFAULT_ALERTS.rainProbabilityThresholdPct,
+    val rainWindow: Int = DEFAULT_ALERTS.rainWindowHours,
+    val tempLow: Double = DEFAULT_ALERTS.tempLowC,
+    val tempHigh: Double = DEFAULT_ALERTS.tempHighC,
 )
 
 /**
- * Bridges the weather alert settings to text fields. Each edit keeps the raw
- * text so partially typed values survive, while only a valid conversion is
- * written back to the repository.
+ * Bridges the weather alert settings to the threshold steppers. Every step is
+ * clamped to the control's range and persisted as the same stored field the
+ * alert evaluator already reads.
  */
 @HiltViewModel
 class WeatherSettingsViewModel @Inject constructor(
@@ -37,38 +39,43 @@ class WeatherSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val current = repository.current()
             state.value = WeatherSettingsUiState(
-                rainThreshold = current.rainProbabilityThresholdPct.toString(),
-                rainWindow = current.rainWindowHours.toString(),
-                tempLow = current.tempLowC.toString(),
-                tempHigh = current.tempHighC.toString(),
+                rainThreshold = current.rainProbabilityThresholdPct,
+                rainWindow = current.rainWindowHours,
+                tempLow = current.tempLowC,
+                tempHigh = current.tempHighC,
             )
         }
     }
 
-    fun onRainThresholdChange(text: String) {
-        state.update { it.copy(rainThreshold = text) }
-        persist { current -> text.toIntOrNull()?.let { current.copy(rainProbabilityThresholdPct = it) } }
+    fun onRainThresholdStep(delta: Int) {
+        val current = state.value.rainThreshold.toDouble()
+        val next = RAIN_THRESHOLD_SPEC.steppedBy(current = current, delta = delta).toInt()
+        state.update { it.copy(rainThreshold = next) }
+        persist { it.copy(rainProbabilityThresholdPct = next) }
     }
 
-    fun onRainWindowChange(text: String) {
-        state.update { it.copy(rainWindow = text) }
-        persist { current -> text.toIntOrNull()?.let { current.copy(rainWindowHours = it) } }
+    fun onRainWindowStep(delta: Int) {
+        val current = state.value.rainWindow.toDouble()
+        val next = RAIN_WINDOW_SPEC.steppedBy(current = current, delta = delta).toInt()
+        state.update { it.copy(rainWindow = next) }
+        persist { it.copy(rainWindowHours = next) }
     }
 
-    fun onTempLowChange(text: String) {
-        state.update { it.copy(tempLow = text) }
-        persist { current -> text.toDoubleOrNull()?.let { current.copy(tempLowC = it) } }
+    fun onTempLowStep(delta: Int) {
+        val next = TEMPERATURE_SPEC.steppedBy(current = state.value.tempLow, delta = delta)
+        state.update { it.copy(tempLow = next) }
+        persist { it.copy(tempLowC = next) }
     }
 
-    fun onTempHighChange(text: String) {
-        state.update { it.copy(tempHigh = text) }
-        persist { current -> text.toDoubleOrNull()?.let { current.copy(tempHighC = it) } }
+    fun onTempHighStep(delta: Int) {
+        val next = TEMPERATURE_SPEC.steppedBy(current = state.value.tempHigh, delta = delta)
+        state.update { it.copy(tempHigh = next) }
+        persist { it.copy(tempHighC = next) }
     }
 
-    private fun persist(transform: (WeatherAlertSettings) -> WeatherAlertSettings?) {
+    private fun persist(transform: (WeatherAlertSettings) -> WeatherAlertSettings) {
         viewModelScope.launch {
-            val updated = transform(repository.current()) ?: return@launch
-            repository.update(updated)
+            repository.update(transform(repository.current()))
         }
     }
 }
