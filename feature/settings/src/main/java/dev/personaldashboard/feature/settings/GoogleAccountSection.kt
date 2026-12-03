@@ -116,4 +116,5 @@ private fun GoogleAuthFailure.stringRes(): Int = when (this) {
     GoogleAuthFailure.DENIED -> R.string.settings_google_failure_denied
     GoogleAuthFailure.AUTHORIZATION_ERROR -> R.string.settings_google_failure_error
     GoogleAuthFailure.MISSING_IDENTITY -> R.string.settings_google_failure_identity
+    GoogleAuthFailure.APP_NOT_REGISTERED -> R.string.settings_google_failure_not_registered
 }

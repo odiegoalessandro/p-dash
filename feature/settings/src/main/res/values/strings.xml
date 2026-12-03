@@ -52,6 +52,7 @@
     <string name="settings_google_failure_denied">Autorização recusada.</string>
     <string name="settings_google_failure_error">Não foi possível autorizar. Tente novamente.</string>
     <string name="settings_google_failure_identity">A conta não retornou uma identidade válida.</string>
+    <string name="settings_google_failure_not_registered">Não foi possível autorizar: este app não está registrado no Google Cloud. Cadastre o cliente OAuth Android com o pacote e a impressão SHA-1 corretos.</string>
 
     <string name="settings_tasks_title">Listas de tarefas</string>
     <string name="settings_tasks_load">Carregar listas</string>

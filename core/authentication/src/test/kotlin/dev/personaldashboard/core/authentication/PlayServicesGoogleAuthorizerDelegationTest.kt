@@ -74,6 +74,23 @@ class PlayServicesGoogleAuthorizerDelegationTest {
     }
 
     @Test
+    fun authorizeMapsUnregisteredClientToNotRegistered() = runBlocking {
+        client.authorizeFailure = unregisteredClient()
+
+        assertEquals(
+            AuthorizationOutcome.NotRegistered,
+            authorizer.authorize(activity, setOf(TEST_FEATURE_SCOPE), false),
+        )
+    }
+
+    @Test
+    fun consentMapsUnregisteredClientToNotRegistered() = runBlocking {
+        client.consentFailure = unregisteredClient()
+
+        assertEquals(AuthorizationOutcome.NotRegistered, authorizer.consentResult(activity, Intent()))
+    }
+
+    @Test
     fun clearTokenReturnsTheClientResult() = runBlocking {
         client.clearTokenResult = false
 
@@ -103,6 +120,11 @@ class PlayServicesGoogleAuthorizerDelegationTest {
 
     private fun pendingIntent(): PendingIntent =
         PendingIntent.getActivity(context, 0, Intent(), PendingIntent.FLAG_IMMUTABLE)
+
+    private fun unregisteredClient(): ApiException =
+        ApiException(
+            Status(STATUS_INTERNAL_ERROR, "8: [8] Unknown error [status=UNREGISTERED_ON_API_CONSOLE]"),
+        )
 
     private companion object {
         const val STATUS_INTERNAL_ERROR = 8

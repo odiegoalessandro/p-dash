@@ -51,6 +51,7 @@ class GoogleAuthSession @Inject constructor(
             is AuthorizationOutcome.Granted -> completeGrant(outcome)
             is AuthorizationOutcome.ResolutionRequired -> consentRequired(outcome.pendingIntent, requestedScopes)
             AuthorizationOutcome.Denied -> fail(GoogleAuthFailure.DENIED)
+            AuthorizationOutcome.NotRegistered -> fail(GoogleAuthFailure.APP_NOT_REGISTERED)
             AuthorizationOutcome.Failed -> fail(GoogleAuthFailure.AUTHORIZATION_ERROR)
         }
     }
@@ -65,6 +66,7 @@ class GoogleAuthSession @Inject constructor(
             is AuthorizationOutcome.Granted -> completeGrant(outcome)
             is AuthorizationOutcome.ResolutionRequired -> consentRequired(outcome.pendingIntent, requestedScopes)
             AuthorizationOutcome.Denied -> fail(GoogleAuthFailure.DENIED)
+            AuthorizationOutcome.NotRegistered -> fail(GoogleAuthFailure.APP_NOT_REGISTERED)
             AuthorizationOutcome.Failed -> fail(GoogleAuthFailure.AUTHORIZATION_ERROR)
         }
     }

@@ -19,15 +19,15 @@ internal class PlayServicesGoogleAuthorizer @Inject constructor(
     ): AuthorizationOutcome =
         try {
             mapResult(client.authorize(activity, scopes, forceAccountSelection))
-        } catch (ignored: ApiException) {
-            AuthorizationOutcome.Failed
+        } catch (exception: ApiException) {
+            mapFailure(exception)
         }
 
     override suspend fun consentResult(activity: Activity, consentIntent: Intent): AuthorizationOutcome =
         try {
             mapResult(client.consentResult(activity, consentIntent))
-        } catch (ignored: ApiException) {
-            AuthorizationOutcome.Failed
+        } catch (exception: ApiException) {
+            mapFailure(exception)
         }
 
     override suspend fun clearToken(accessToken: String): Boolean =
@@ -63,5 +63,24 @@ internal class PlayServicesGoogleAuthorizer @Inject constructor(
         hasResolution -> AuthorizationOutcome.Failed
         !accessToken.isNullOrBlank() -> AuthorizationOutcome.Granted(accessToken, grantedScopes.toSet())
         else -> AuthorizationOutcome.Denied
+    }
+
+    /**
+     * GmsCore reports a missing OAuth client as a generic internal error whose
+     * message carries this marker. It is the only stable signal exposed by
+     * [ApiException], so detection is by marker rather than status code.
+     */
+    internal fun mapFailure(exception: ApiException): AuthorizationOutcome =
+        failureOutcome(exception.message)
+
+    internal fun failureOutcome(message: String?): AuthorizationOutcome =
+        if (message?.contains(NOT_REGISTERED_MARKER) == true) {
+            AuthorizationOutcome.NotRegistered
+        } else {
+            AuthorizationOutcome.Failed
+        }
+
+    private companion object {
+        const val NOT_REGISTERED_MARKER = "UNREGISTERED_ON_API_CONSOLE"
     }
 }

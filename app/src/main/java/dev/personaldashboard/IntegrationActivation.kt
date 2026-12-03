@@ -1,9 +1,9 @@
 package dev.personaldashboard
 
+import dev.personaldashboard.core.authentication.GoogleAccount
 import dev.personaldashboard.core.authentication.GoogleAuthSession
 import dev.personaldashboard.core.calendar.work.CalendarRefreshScheduler
-import dev.personaldashboard.core.database.PDashDatabase
-import dev.personaldashboard.core.synchronization.work.SyncScheduler
+import dev.personaldashboard.core.database.repository.AccountRegistrar
 import dev.personaldashboard.core.tasks.work.TasksRefreshScheduler
 import dev.personaldashboard.core.youtube.work.YouTubeRefreshScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -11,53 +11,45 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Registers the account-scoped production cadences whenever an account becomes
- * active, and keeps an outbox drain queued while local mutations are pending.
+ * active.
  *
- * The feature repositories write entity and outbox rows in one Room transaction
- * and cannot depend on `:core:synchronization` without a cycle, so the drain is
- * triggered here by observing the outbox. Consecutive drafts of the same pending
- * state are ignored (`distinctUntilChanged`) because `SyncWorker` already reschedules
- * itself through WorkManager backoff.
+ * The `accounts` row is written first because every account-scoped table
+ * declares a foreign key against `accounts(id)` and Room enforces it; scheduling
+ * or writing account-scoped work before the row exists fails with
+ * `SQLITE_CONSTRAINT_FOREIGNKEY`. Outbox draining is delegated to
+ * [OutboxDrainObserver] so this class stays focused on activation.
  */
 @Singleton
 class IntegrationActivation @Inject constructor(
     private val authSession: GoogleAuthSession,
+    private val accountRegistrar: AccountRegistrar,
     private val tasksScheduler: TasksRefreshScheduler,
     private val calendarScheduler: CalendarRefreshScheduler,
     private val youTubeScheduler: YouTubeRefreshScheduler,
-    private val syncScheduler: SyncScheduler,
-    private val database: PDashDatabase,
+    private val outboxDrainObserver: OutboxDrainObserver,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun start() {
         scope.launch {
             authSession.activeAccount
-                .map { account -> account?.subject }
-                .distinctUntilChanged()
-                .collectLatest { accountId -> accountId?.let { activate(it) } }
+                .distinctUntilChanged { previous, current -> previous?.subject == current?.subject }
+                .collectLatest { account -> account?.let { activate(it) } }
         }
     }
 
-    private suspend fun activate(accountId: String) {
+    private suspend fun activate(account: GoogleAccount) {
+        // The accounts row must exist before any FK-scoped row can be written.
+        accountRegistrar.register(account.subject, account.email, account.displayName)
         tasksScheduler.schedulePeriodic()
-        calendarScheduler.schedulePeriodic(accountId)
-        youTubeScheduler.schedulePeriodic(accountId)
-        syncScheduler.enqueue(accountId)
-        observeOutbox(accountId)
-    }
-
-    private suspend fun observeOutbox(accountId: String) {
-        database.outboxOperationDao().observeAll(accountId)
-            .map { operations -> operations.isNotEmpty() }
-            .distinctUntilChanged()
-            .collect { hasPending -> if (hasPending) syncScheduler.enqueue(accountId) }
+        calendarScheduler.schedulePeriodic(account.subject)
+        youTubeScheduler.schedulePeriodic(account.subject)
+        outboxDrainObserver.start(account.subject)
     }
 }

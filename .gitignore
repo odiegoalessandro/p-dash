@@ -16,3 +16,7 @@ local.properties
 keystore.properties
 *.p12
 *.b64
+
+# OAuth client credentials — never commit
+google-services.json
+client_secret_*.json
