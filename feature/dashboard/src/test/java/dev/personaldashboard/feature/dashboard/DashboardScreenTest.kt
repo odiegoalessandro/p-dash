@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.common.preferences.DashboardSection
@@ -105,12 +106,22 @@ class DashboardScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText(text = CLOSE).performClick()
-        composeRule.onNodeWithText(text = SETTINGS).performClick()
+        composeRule.onNodeWithContentDescription(label = CLOSE).performClick()
+        composeRule.onNodeWithContentDescription(label = SETTINGS).performClick()
         composeRule.waitForIdle()
 
         assertTrue(closed)
         assertTrue(settingsOpened)
+    }
+
+    @Test
+    fun headerActionsAreIconOnlyWithAccessibleLabels() {
+        setDashboard(preferences = UiPreferences())
+
+        composeRule.onNodeWithContentDescription(label = SETTINGS).assertExists()
+        composeRule.onNodeWithContentDescription(label = CLOSE).assertExists()
+        composeRule.onAllNodesWithText(text = SETTINGS).assertCountEquals(0)
+        composeRule.onAllNodesWithText(text = CLOSE).assertCountEquals(0)
     }
 
     private fun setDashboard(
