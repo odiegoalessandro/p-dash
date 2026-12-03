@@ -18,7 +18,7 @@
     <string name="youtube_freshness_empty">Sem dados</string>
     <string name="youtube_offline">Sem conexão. Exibindo os vídeos salvos.</string>
     <string name="youtube_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
-    <string name="youtube_quota_exceeded">Cota diária do YouTube esgotada. Os vídeos salvos continuam disponíveis; a atualização volta após a meia-noite no Pacífico.</string>
+    <string name="youtube_quota_exceeded">Limite diário do YouTube atingido. Seus vídeos salvos continuam disponíveis; tente novamente mais tarde.</string>
     <string name="youtube_unauthorized">Autorização do YouTube necessária. Em Ajustes, toque em \"Autorizar YouTube\" na conta Google.</string>
     <string name="youtube_refresh_failed">Não foi possível atualizar. Exibindo os vídeos salvos.</string>
     <string name="youtube_attribution">Metadados por YouTube</string>

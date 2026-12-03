@@ -13,6 +13,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
@@ -83,10 +84,9 @@ private fun CalendarBody(state: CalendarUiState, actions: CalendarActions) {
             return@Column
         }
         state.error?.let { error ->
-            Text(
-                text = stringResource(id = error.messageRes()),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
+            ErrorBanner(
+                message = stringResource(id = error.messageRes()),
+                onRetry = actions.onRefresh,
             )
         }
         TextButton(onClick = actions.onNewEvent, enabled = state.selectedCalendars.isNotEmpty()) {

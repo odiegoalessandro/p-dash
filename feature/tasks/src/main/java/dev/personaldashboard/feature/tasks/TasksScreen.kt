@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
@@ -71,38 +72,56 @@ fun TasksScreen(
             },
         ),
     ) {
-        if (state.loading) {
-            LoadingContent()
-            return@DashboardSectionCard
+        TasksContent(state = state, actions = actions)
+    }
+}
+
+@Composable
+private fun TasksContent(state: TasksUiState, actions: TasksActions) {
+    if (state.loading) {
+        Column {
+            CircularProgressIndicator()
+            Spacer(modifier = Modifier.height(height = 8.dp))
+            Text(text = stringResource(R.string.tasks_loading), style = MaterialTheme.typography.bodyMedium)
         }
-        state.failure?.let { failure -> FailureNotice(failure = failure) }
+    } else {
+        state.failure?.let { failure ->
+            ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
+        }
         if (state.accountId == null) {
             Text(text = stringResource(R.string.tasks_no_account), style = MaterialTheme.typography.bodyMedium)
-            return@DashboardSectionCard
-        }
-        if (state.lists.isEmpty()) {
+        } else if (state.lists.isEmpty()) {
             Text(text = stringResource(R.string.tasks_no_lists), style = MaterialTheme.typography.bodyMedium)
-            return@DashboardSectionCard
-        }
-        ListChips(state = state, actions = actions)
-        Spacer(modifier = Modifier.height(height = 8.dp))
-        if (state.pendingCount > 0) {
-            PendingNotice(count = state.pendingCount)
-        }
-        if (state.tasks.isEmpty()) {
-            Text(
-                text = stringResource(R.string.tasks_empty),
-                style = MaterialTheme.typography.bodyMedium,
-            )
         } else {
-            state.tasks.forEach { task -> TaskRow(task = task, actions = actions) }
+            TaskList(state = state, actions = actions)
         }
-        if (state.listPickerOpen) {
-            ListPickerDialog(state = state, actions = actions)
-        }
-        state.editor?.let { editor ->
-            TaskEditorDialog(editor = editor, saving = state.saving, actions = actions)
-        }
+    }
+}
+
+@Composable
+private fun TaskList(state: TasksUiState, actions: TasksActions) {
+    ListChips(state = state, actions = actions)
+    Spacer(modifier = Modifier.height(height = 8.dp))
+    if (state.pendingCount > 0) {
+        Text(
+            text = stringResource(R.string.tasks_pending, state.pendingCount),
+            color = MaterialTheme.colorScheme.tertiary,
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+    if (state.tasks.isEmpty()) {
+        Text(
+            text = stringResource(R.string.tasks_empty),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    } else {
+        state.tasks.forEach { task -> TaskRow(task = task, actions = actions) }
+    }
+    if (state.listPickerOpen) {
+        ListPickerDialog(state = state, actions = actions)
+    }
+    state.editor?.let { editor ->
+        TaskEditorDialog(editor = editor, saving = state.saving, actions = actions)
     }
 }
 
@@ -246,7 +265,12 @@ private fun ListPickerDialog(state: TasksUiState, actions: TasksActions) {
                         AvailableListRow(state = state, option = option, actions = actions)
                     }
                 }
-                state.availableListsFailure?.let { failure -> FailureNotice(failure = failure) }
+                state.availableListsFailure?.let { failure ->
+                    ErrorBanner(
+                        message = stringResource(failure.messageRes()),
+                        onRetry = actions.onRefreshAvailableLists,
+                    )
+                }
             }
         },
         confirmButton = {
@@ -290,45 +314,16 @@ private fun AvailableListRow(state: TasksUiState, option: TasksListOption, actio
     }
 }
 
-@Composable
-private fun FailureNotice(failure: TasksFailure) {
-    val message = when (failure) {
-        TasksFailure.Unauthorized -> R.string.tasks_failure_unauthorized
-        TasksFailure.QuotaExceeded -> R.string.tasks_failure_quota
-        is TasksFailure.RateLimited -> R.string.tasks_failure_rate_limited
-        TasksFailure.Forbidden -> R.string.tasks_failure_forbidden
-        TasksFailure.NotFound -> R.string.tasks_failure_not_found
-        is TasksFailure.ServerError -> R.string.tasks_failure_server
-        TasksFailure.NetworkUnavailable -> R.string.tasks_failure_offline
-        TasksFailure.MalformedResponse -> R.string.tasks_failure_malformed
-        is TasksFailure.Unexpected -> R.string.tasks_failure_unexpected
-    }
-    Text(
-        text = stringResource(message),
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
-
-@Composable
-private fun PendingNotice(count: Int) {
-    Text(
-        text = stringResource(R.string.tasks_pending, count),
-        color = MaterialTheme.colorScheme.tertiary,
-        style = MaterialTheme.typography.labelSmall,
-    )
-}
-
-@Composable
-private fun LoadingContent() {
-    Column {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(height = 8.dp))
-        Text(
-            text = stringResource(R.string.tasks_loading),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+private fun TasksFailure.messageRes(): Int = when (this) {
+    TasksFailure.Unauthorized -> R.string.tasks_failure_unauthorized
+    TasksFailure.QuotaExceeded -> R.string.tasks_failure_quota
+    is TasksFailure.RateLimited -> R.string.tasks_failure_rate_limited
+    TasksFailure.Forbidden -> R.string.tasks_failure_forbidden
+    TasksFailure.NotFound -> R.string.tasks_failure_not_found
+    is TasksFailure.ServerError -> R.string.tasks_failure_server
+    TasksFailure.NetworkUnavailable -> R.string.tasks_failure_offline
+    TasksFailure.MalformedResponse -> R.string.tasks_failure_malformed
+    is TasksFailure.Unexpected -> R.string.tasks_failure_unexpected
 }
 
 @Preview(name = "Tasks")

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
@@ -74,7 +75,9 @@ fun WeatherScreen(
                 Spacer(modifier = Modifier.height(height = 12.dp))
             }
         }
-        state.failure?.let { failure -> FailureNotice(failure = failure) }
+        state.failure?.let { failure ->
+            ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
+        }
         Attribution()
     }
 }
@@ -173,23 +176,15 @@ private fun FreshnessBadge(freshness: ForecastFreshness) {
     )
 }
 
-@Composable
-private fun FailureNotice(failure: WeatherFailure) {
-    val message = when (failure) {
-        WeatherFailure.NETWORK_UNAVAILABLE,
-        WeatherFailure.TIMEOUT -> R.string.weather_refresh_failed_offline
-        WeatherFailure.RATE_LIMITED -> R.string.weather_refresh_rate_limited
-        WeatherFailure.SERVER_ERROR,
-        WeatherFailure.MALFORMED_RESPONSE,
-        WeatherFailure.NOT_FOUND,
-        WeatherFailure.FORBIDDEN,
-        WeatherFailure.UNEXPECTED -> R.string.weather_refresh_failed
-    }
-    Text(
-        text = stringResource(message),
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodySmall,
-    )
+private fun WeatherFailure.messageRes(): Int = when (this) {
+    WeatherFailure.NETWORK_UNAVAILABLE,
+    WeatherFailure.TIMEOUT -> R.string.weather_refresh_failed_offline
+    WeatherFailure.RATE_LIMITED -> R.string.weather_refresh_rate_limited
+    WeatherFailure.SERVER_ERROR,
+    WeatherFailure.MALFORMED_RESPONSE,
+    WeatherFailure.NOT_FOUND,
+    WeatherFailure.FORBIDDEN,
+    WeatherFailure.UNEXPECTED -> R.string.weather_refresh_failed
 }
 
 @Composable

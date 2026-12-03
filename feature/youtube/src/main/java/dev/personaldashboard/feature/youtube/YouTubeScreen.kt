@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
@@ -71,7 +72,9 @@ fun YouTubeScreen(
             state.loading -> LoadingContent()
             else -> CachedContent(state = state, actions = actions)
         }
-        state.failure?.let { failure -> FailureNotice(failure = failure) }
+        state.failure?.let { failure ->
+            ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
+        }
         Text(
             text = stringResource(R.string.youtube_attribution),
             style = MaterialTheme.typography.labelSmall,
@@ -227,18 +230,10 @@ private fun VideoRow(video: YouTubeVideoUi) {
     }
 }
 
-@Composable
-private fun FailureNotice(failure: YouTubeUiFailure) {
-    val message = when (failure) {
-        YouTubeUiFailure.OFFLINE -> R.string.youtube_offline
-        YouTubeUiFailure.RATE_LIMITED -> R.string.youtube_rate_limited
-        YouTubeUiFailure.QUOTA_EXCEEDED -> R.string.youtube_quota_exceeded
-        YouTubeUiFailure.UNAUTHORIZED -> R.string.youtube_unauthorized
-        YouTubeUiFailure.REFRESH_FAILED -> R.string.youtube_refresh_failed
-    }
-    Text(
-        text = stringResource(message),
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodySmall,
-    )
+private fun YouTubeUiFailure.messageRes(): Int = when (this) {
+    YouTubeUiFailure.OFFLINE -> R.string.youtube_offline
+    YouTubeUiFailure.RATE_LIMITED -> R.string.youtube_rate_limited
+    YouTubeUiFailure.QUOTA_EXCEEDED -> R.string.youtube_quota_exceeded
+    YouTubeUiFailure.UNAUTHORIZED -> R.string.youtube_unauthorized
+    YouTubeUiFailure.REFRESH_FAILED -> R.string.youtube_refresh_failed
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.personaldashboard.core.authentication.GoogleAuthFailure
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionCard
 
 /**
@@ -68,11 +69,7 @@ fun GoogleAccountSection(viewModel: GoogleAccountViewModel = viewModel()) {
             )
         }
         state.failure?.let { failure ->
-            Text(
-                text = stringResource(failure.stringRes()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
+            ErrorBanner(message = stringResource(failure.stringRes()))
         }
     }
 }
