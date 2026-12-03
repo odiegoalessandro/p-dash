@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -40,21 +39,22 @@ class MainActivityTest {
     }
 
     @Test
-    fun collapsingASectionShowsTheCollapsedHint() {
+    fun curatedSectionsStartExpandedAndCollapseOnDemand() {
         val activity = composeRule.activity
         val collapseLabel = activity.getString(DesignSystemR.string.section_host_collapse)
         val expandLabel = activity.getString(DesignSystemR.string.section_host_expand)
-        val collapsedHint = activity.getString(DesignSystemR.string.section_host_collapsed)
 
-        // Every section starts expanded, so each exposes the collapse affordance.
-        composeRule.onAllNodesWithContentDescription(collapseLabel).assertCountEquals(5)
+        // Curated first launch (D6): Weather and Calendar start expanded, while
+        // News, YouTube and Tasks open collapsed to keep the dashboard short.
+        composeRule.onAllNodesWithContentDescription(collapseLabel).assertCountEquals(2)
+        composeRule.onAllNodesWithContentDescription(expandLabel).assertCountEquals(3)
         composeRule.onAllNodesWithContentDescription(collapseLabel)[0].performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithContentDescription(expandLabel).fetchSemanticsNodes().size == 1
+            composeRule.onAllNodesWithContentDescription(expandLabel).fetchSemanticsNodes().size == 4
         }
-        composeRule.onAllNodesWithContentDescription(collapseLabel).assertCountEquals(4)
-        composeRule.onAllNodesWithText(collapsedHint).assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription(collapseLabel).assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription(expandLabel).assertCountEquals(4)
     }
 
     @Test
