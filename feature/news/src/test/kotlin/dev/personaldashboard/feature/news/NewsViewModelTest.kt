@@ -1,5 +1,9 @@
 package dev.personaldashboard.feature.news
 
+import dev.personaldashboard.core.common.preferences.DashboardSection
+import dev.personaldashboard.core.common.preferences.ThemeMode
+import dev.personaldashboard.core.common.preferences.UiPreferences
+import dev.personaldashboard.core.common.preferences.UiPreferencesRepository
 import dev.personaldashboard.core.model.NewsArticle
 import dev.personaldashboard.core.model.NewsCategory
 import dev.personaldashboard.core.model.NewsFeedFormat
@@ -14,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -43,7 +48,7 @@ internal class NewsViewModelTest {
     fun seedsAndRefreshesTheSelectedCategoryOnInit() {
         val repository = FakeNewsRepository()
 
-        NewsViewModel(repository, fixedClock())
+        NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock())
 
         assertEquals(1, repository.ensureSeededCount)
         assertEquals(listOf<NewsCategory?>(NewsCategory.TECHNOLOGY), repository.refreshCategories)
@@ -55,7 +60,7 @@ internal class NewsViewModelTest {
             feeds = mapOf(NewsCategory.TECHNOLOGY to feed(NewsCategory.TECHNOLOGY, listOf(article()))),
         )
 
-        val state = NewsViewModel(repository, fixedClock()).uiState.value
+        val state = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock()).uiState.value
 
         assertFalse(state.loading)
         val ui = state.articles.single()
@@ -68,7 +73,7 @@ internal class NewsViewModelTest {
     }
 
     @Test
-    fun switchingCategoryResubscribesTheFeed() {
+    fun switchingCategoryInSettingsResubscribesTheFeed() {
         val repository = FakeNewsRepository(
             feeds = mapOf(
                 NewsCategory.TECHNOLOGY to feed(NewsCategory.TECHNOLOGY, listOf(article(id = "t1"))),
@@ -78,12 +83,28 @@ internal class NewsViewModelTest {
                 ),
             ),
         )
-        val viewModel = NewsViewModel(repository, fixedClock())
+        val preferences = FakeUiPreferencesRepository()
+        val viewModel = NewsViewModel(repository, preferences, fixedClock())
 
-        viewModel.selectCategory(NewsCategory.ECONOMY)
+        runBlocking { preferences.setSelectedNewsCategory(NewsCategory.ECONOMY) }
 
         assertEquals(NewsCategory.ECONOMY, viewModel.uiState.value.selectedCategory)
         assertEquals(2, viewModel.uiState.value.articles.size)
+    }
+
+    @Test
+    fun thePersistedCategoryDrivesTheFeedAndTheInitialRefresh() {
+        val repository = FakeNewsRepository(
+            feeds = mapOf(NewsCategory.BRAZIL to feed(NewsCategory.BRAZIL, listOf(article()))),
+        )
+        val preferences = FakeUiPreferencesRepository(
+            initial = UiPreferences(selectedNewsCategory = NewsCategory.BRAZIL),
+        )
+
+        val state = NewsViewModel(repository, preferences, fixedClock()).uiState.value
+
+        assertEquals(NewsCategory.BRAZIL, state.selectedCategory)
+        assertEquals(listOf<NewsCategory?>(NewsCategory.BRAZIL), repository.refreshCategories)
     }
 
     @Test
@@ -96,7 +117,7 @@ internal class NewsViewModelTest {
             ),
         )
 
-        val state = NewsViewModel(repository, fixedClock()).uiState.value
+        val state = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock()).uiState.value
 
         assertEquals(NewsUiFailure.REFRESH_FAILED, state.failure)
         assertFalse(state.refreshing)
@@ -121,7 +142,7 @@ internal class NewsViewModelTest {
     fun anUnexpectedRefreshExceptionBecomesRefreshFailed() {
         val repository = FakeNewsRepository(throwOnRefresh = true)
 
-        val state = NewsViewModel(repository, fixedClock()).uiState.value
+        val state = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock()).uiState.value
 
         assertEquals(NewsUiFailure.REFRESH_FAILED, state.failure)
     }
@@ -129,7 +150,7 @@ internal class NewsViewModelTest {
     @Test
     fun togglingASourceDelegatesToTheRepository() {
         val repository = FakeNewsRepository()
-        val viewModel = NewsViewModel(repository, fixedClock())
+        val viewModel = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock())
 
         viewModel.setSourceEnabled("tecmundo", false)
 
@@ -148,7 +169,7 @@ internal class NewsViewModelTest {
             ),
         )
 
-        val state = NewsViewModel(repository, fixedClock()).uiState.value
+        val state = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock()).uiState.value
 
         assertFalse(state.hasEnabledSources)
         assertTrue(state.articles.isEmpty())
@@ -163,7 +184,7 @@ internal class NewsViewModelTest {
             ),
         )
 
-        val state = NewsViewModel(repository, fixedClock()).uiState.value
+        val state = NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock()).uiState.value
 
         assertEquals(listOf("g1_tecnologia"), state.visibleSources.map { it.id })
     }
@@ -175,7 +196,7 @@ internal class NewsViewModelTest {
                 failures = listOf(NewsRefreshFailure("g1_tecnologia", kind)),
             ),
         )
-        return NewsViewModel(repository, fixedClock())
+        return NewsViewModel(repository, FakeUiPreferencesRepository(), fixedClock())
     }
 
     private fun fixedClock(): Clock = Clock.fixed(NOW, ZoneOffset.UTC)
@@ -253,6 +274,33 @@ internal class NewsViewModelTest {
             freshness = NewsFreshness.EXPIRED,
             hasEnabledSources = true,
         )
+    }
+
+    private class FakeUiPreferencesRepository(
+        initial: UiPreferences = UiPreferences(),
+    ) : UiPreferencesRepository {
+        private val state = MutableStateFlow(initial)
+
+        override val uiPreferences: Flow<UiPreferences> = state
+
+        override suspend fun setThemeMode(themeMode: ThemeMode) {
+            state.value = state.value.copy(themeMode = themeMode)
+        }
+
+        override suspend fun setSelectedNewsCategory(category: NewsCategory) {
+            state.value = state.value.copy(selectedNewsCategory = category)
+        }
+
+        override suspend fun setSectionExpanded(section: DashboardSection, expanded: Boolean) {
+            val current = state.value.expandedSections
+            state.value = state.value.copy(
+                expandedSections = if (expanded) current + section else current - section,
+            )
+        }
+
+        override suspend fun moveSectionUp(section: DashboardSection) = Unit
+
+        override suspend fun moveSectionDown(section: DashboardSection) = Unit
     }
 
     private companion object {

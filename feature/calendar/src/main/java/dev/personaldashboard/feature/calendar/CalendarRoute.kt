@@ -16,16 +16,16 @@ fun CalendarRoute(
     modifier: Modifier = Modifier,
     hostActions: SectionHostActions? = null,
     viewModel: CalendarViewModel = viewModel(),
+    onOpenSettings: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     CalendarScreen(
         state = state,
         actions = CalendarActions(
             onRefresh = viewModel::refresh,
-            onLoadCalendars = viewModel::loadCalendars,
-            onToggleCalendar = viewModel::toggleCalendar,
             onNewEvent = viewModel::openCreate,
             onEditEvent = viewModel::openEdit,
+            onOpenSettings = onOpenSettings,
         ),
         editorActions = CalendarEditorActions(
             onDeleteEvent = viewModel::deleteEvent,

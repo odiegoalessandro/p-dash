@@ -3,6 +3,7 @@ package dev.personaldashboard.core.common.preferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import dev.personaldashboard.core.model.NewsCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -29,6 +30,13 @@ class DataStoreUiPreferencesRepositoryTest {
         repository.setThemeMode(ThemeMode.LIGHT)
 
         assertEquals(ThemeMode.LIGHT, repository.uiPreferences.first().themeMode)
+    }
+
+    @Test
+    fun selectedNewsCategoryIsPersisted() = runTest {
+        repository.setSelectedNewsCategory(NewsCategory.BRAZIL)
+
+        assertEquals(NewsCategory.BRAZIL, repository.uiPreferences.first().selectedNewsCategory)
     }
 
     @Test

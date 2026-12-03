@@ -1,10 +1,11 @@
 package dev.personaldashboard.feature.tasks
 
-import dev.personaldashboard.core.tasks.TasksListOption
-
-/** Tasks interactions, grouped so the screen composable stays readable. */
+/**
+ * Tasks interactions, grouped so the screen composable stays readable. List
+ * subscription and the default list moved to Settings, so this card only edits
+ * the tasks themselves and links to Settings.
+ */
 data class TasksActions(
-    val onSelectList: (String) -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onToggleCompleted: (TaskUi) -> Unit = {},
     val onDeleteTask: (TaskUi) -> Unit = {},
@@ -13,8 +14,5 @@ data class TasksActions(
     val onEditorChange: (TaskEditorUi) -> Unit = {},
     val onDismissEditor: () -> Unit = {},
     val onSubmitEditor: (TaskEditorUi) -> Unit = {},
-    val onSetListPickerOpen: (Boolean) -> Unit = {},
-    val onRefreshAvailableLists: () -> Unit = {},
-    val onToggleListSelection: (TasksListOption) -> Unit = {},
-    val onSetDefaultList: (String) -> Unit = {},
+    val onOpenSettings: () -> Unit = {},
 )

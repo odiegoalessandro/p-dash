@@ -1,5 +1,6 @@
 package dev.personaldashboard.core.common.preferences
 
+import dev.personaldashboard.core.model.NewsCategory
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -10,6 +11,8 @@ interface UiPreferencesRepository {
     val uiPreferences: Flow<UiPreferences>
 
     suspend fun setThemeMode(themeMode: ThemeMode)
+
+    suspend fun setSelectedNewsCategory(category: NewsCategory)
 
     suspend fun setSectionExpanded(section: DashboardSection, expanded: Boolean)
 

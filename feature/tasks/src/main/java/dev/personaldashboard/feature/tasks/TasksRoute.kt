@@ -13,12 +13,12 @@ fun TasksRoute(
     modifier: Modifier = Modifier,
     hostActions: SectionHostActions? = null,
     viewModel: TasksViewModel = viewModel(),
+    onOpenSettings: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     TasksScreen(
         state = state,
         actions = TasksActions(
-            onSelectList = viewModel::selectList,
             onRefresh = viewModel::refresh,
             onToggleCompleted = viewModel::toggleCompleted,
             onDeleteTask = viewModel::deleteTask,
@@ -27,10 +27,7 @@ fun TasksRoute(
             onEditorChange = viewModel::updateEditor,
             onDismissEditor = viewModel::dismissEditor,
             onSubmitEditor = viewModel::submitEditor,
-            onSetListPickerOpen = viewModel::setListPickerOpen,
-            onRefreshAvailableLists = { viewModel.setListPickerOpen(true) },
-            onToggleListSelection = viewModel::toggleListSelection,
-            onSetDefaultList = viewModel::setDefaultList,
+            onOpenSettings = onOpenSettings,
         ),
         modifier = modifier,
         hostActions = hostActions,

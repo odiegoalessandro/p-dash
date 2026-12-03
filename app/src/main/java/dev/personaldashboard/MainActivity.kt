@@ -30,21 +30,31 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Floating dialog activity: tapping outside the panel closes the dashboard (R3.02).
         setFinishOnTouchOutside(true)
+        val openSettings: () -> Unit = {
+            startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
+        }
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             PDashTheme(themeMode = themeMode) {
                 DashboardRoute(
                     onClose = ::finish,
-                    onOpenSettings = {
-                        startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
-                    },
+                    onOpenSettings = openSettings,
                     sectionContent = { section, hostActions ->
                         when (section) {
                             DashboardSection.WEATHER -> WeatherRoute(hostActions = hostActions)
-                            DashboardSection.NEWS -> NewsRoute(hostActions = hostActions)
+                            DashboardSection.NEWS -> NewsRoute(
+                                hostActions = hostActions,
+                                onOpenSettings = openSettings,
+                            )
                             DashboardSection.YOUTUBE -> YouTubeRoute(hostActions = hostActions)
-                            DashboardSection.TASKS -> TasksRoute(hostActions = hostActions)
-                            DashboardSection.CALENDAR -> CalendarRoute(hostActions = hostActions)
+                            DashboardSection.TASKS -> TasksRoute(
+                                hostActions = hostActions,
+                                onOpenSettings = openSettings,
+                            )
+                            DashboardSection.CALENDAR -> CalendarRoute(
+                                hostActions = hostActions,
+                                onOpenSettings = openSettings,
+                            )
                         }
                     },
                 )

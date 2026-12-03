@@ -9,14 +9,12 @@
         <item quantity="one">%1$d evento na agenda</item>
         <item quantity="other">%1$d eventos na agenda</item>
     </plurals>
-    <string name="calendar_no_calendars">Nenhum calendário selecionado. Carregue e escolha ao menos um.</string>
+    <string name="calendar_no_calendars">Nenhum calendário selecionado. Escolha ao menos um nos Ajustes.</string>
     <string name="calendar_new_event">Novo evento</string>
     <string name="calendar_edit_event">Editar evento</string>
     <string name="calendar_delete">Excluir</string>
     <string name="calendar_save">Salvar</string>
     <string name="calendar_cancel">Cancelar</string>
-    <string name="calendar_manage">Calendários</string>
-    <string name="calendar_load_calendars">Carregar calendários</string>
     <string name="calendar_day_today">Hoje</string>
     <string name="calendar_day_tomorrow">Amanhã</string>
     <string name="calendar_sync_pending">Pendente</string>

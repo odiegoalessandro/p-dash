@@ -13,14 +13,14 @@ fun NewsRoute(
     modifier: Modifier = Modifier,
     hostActions: SectionHostActions? = null,
     viewModel: NewsViewModel = viewModel(),
+    onOpenSettings: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     NewsScreen(
         state = state,
         actions = NewsActions(
             onRefresh = viewModel::refresh,
-            onSelectCategory = viewModel::selectCategory,
-            onToggleSource = viewModel::setSourceEnabled,
+            onOpenSettings = onOpenSettings,
         ),
         modifier = modifier,
         hostActions = hostActions,

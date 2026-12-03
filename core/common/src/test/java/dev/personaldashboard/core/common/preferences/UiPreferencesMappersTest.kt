@@ -1,5 +1,6 @@
 package dev.personaldashboard.core.common.preferences
 
+import dev.personaldashboard.core.model.NewsCategory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,6 +16,7 @@ class UiPreferencesMappersTest {
             setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR),
             defaults.expandedSections,
         )
+        assertEquals(NewsCategory.TECHNOLOGY, defaults.selectedNewsCategory)
     }
 
     @Test
@@ -104,5 +106,19 @@ class UiPreferencesMappersTest {
         val expanded = setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR)
 
         assertEquals(expanded, expandedSectionsFromStorage(expanded.toExpandedSectionsStorage()))
+    }
+
+    @Test
+    fun missingOrUnknownNewsCategoryFallsBackToTechnology() {
+        assertEquals(NewsCategory.TECHNOLOGY, newsCategoryFromStorage(raw = null))
+        assertEquals(NewsCategory.TECHNOLOGY, newsCategoryFromStorage(raw = "SPORTS"))
+    }
+
+    @Test
+    fun newsCategoryRoundTripsThroughStorage() {
+        assertEquals(
+            NewsCategory.ECONOMY,
+            newsCategoryFromStorage(NewsCategory.ECONOMY.toNewsCategoryStorage()),
+        )
     }
 }

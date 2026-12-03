@@ -18,6 +18,7 @@ import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import java.time.LocalDate
@@ -55,6 +56,7 @@ fun CalendarScreen(
                         ),
                     )
                 }
+                SectionSettingsAction(onOpenSettings = actions.onOpenSettings)
             },
         ),
     ) {
@@ -110,7 +112,6 @@ private fun CalendarBody(state: CalendarUiState, actions: CalendarActions) {
                 CalendarDaySection(day = day, today = today, onEdit = actions.onEditEvent)
             }
         }
-        CalendarSelectionSection(state = state, actions = actions)
         if (state.selectedCalendars.isEmpty()) {
             EmptyState(
                 icon = Icons.Filled.DateRange,
