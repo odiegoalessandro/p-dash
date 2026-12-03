@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="news_title">Notícias</string>
+    <string name="news_refresh">Atualizar</string>
+    <string name="news_refreshing">Atualizando…</string>
+    <string name="news_loading">Carregando notícias…</string>
+    <string name="news_empty">Nenhuma notícia disponível. Toque em Atualizar.</string>
+    <string name="news_no_sources">Nenhuma fonte ativa nesta categoria.</string>
+    <string name="news_updated_at">Atualizado em %1$s</string>
+    <string name="news_freshness_fresh">Atualizado</string>
+    <string name="news_freshness_stale">Desatualizado</string>
+    <string name="news_freshness_expired">Expirado</string>
+    <string name="news_read_more">Ler no site</string>
+    <string name="news_sources">Fontes</string>
+    <string name="news_refresh_failed">Não foi possível atualizar. Exibindo as notícias salvas.</string>
+    <string name="news_refresh_offline">Sem conexão. Exibindo as notícias salvas.</string>
+    <string name="news_refresh_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
+    <string name="news_category_technology">Tecnologia</string>
+    <string name="news_category_economy">Economia</string>
+    <string name="news_category_brazil">Brasil</string>
+    <string name="news_category_world">Mundo</string>
+</resources>

@@ -1,0 +1,121 @@
+package dev.personaldashboard.feature.news
+
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.theme.PDashTheme
+import dev.personaldashboard.core.news.model.NewsFreshness
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class NewsScreenTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun showsTheLoadingStateBeforeTheFirstCacheRead() {
+        setScreen(NewsUiState(loading = true))
+
+        composeRule.onNodeWithText(text = LOADING).assertExists()
+    }
+
+    @Test
+    fun showsTheEmptyNoticeWithoutArticles() {
+        setScreen(NewsUiState(loading = false, hasEnabledSources = true))
+
+        composeRule.onNodeWithText(text = EMPTY).assertExists()
+    }
+
+    @Test
+    fun showsTheNoSourcesNoticeWhenEverySourceIsDisabled() {
+        setScreen(NewsUiState(loading = false, hasEnabledSources = false))
+
+        composeRule.onNodeWithText(text = NO_SOURCES).assertExists()
+    }
+
+    @Test
+    fun rendersCachedArticlesWithFreshnessAndOfflineNotice() {
+        setScreen(
+            NewsUiState(
+                loading = false,
+                articles = listOf(ARTICLE),
+                freshness = NewsFreshness.STALE,
+                updatedAtLabel = "01/03 11:45",
+                hasEnabledSources = true,
+                failure = NewsUiFailure.OFFLINE,
+            ),
+        )
+
+        composeRule.onNodeWithText(text = ARTICLE.title).assertExists()
+        composeRule.onNodeWithText(text = STALE).assertExists()
+        composeRule.onNodeWithText(text = "Atualizado em 01/03 11:45").assertExists()
+        composeRule.onNodeWithText(text = OFFLINE_NOTICE).assertExists()
+    }
+
+    @Test
+    fun refreshInvokesTheAction() {
+        var refreshed = false
+        setScreen(
+            state = NewsUiState(loading = false),
+            actions = NewsActions(
+                onRefresh = { refreshed = true },
+                onSelectCategory = {},
+                onToggleSource = { _, _ -> },
+            ),
+        )
+
+        composeRule.onNodeWithText(text = REFRESH).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
+    }
+
+    @Test
+    fun disablesRefreshWhileARefreshIsRunning() {
+        setScreen(NewsUiState(loading = false, refreshing = true))
+
+        composeRule.onNodeWithText(text = REFRESHING).assertIsNotEnabled()
+    }
+
+    private fun setScreen(
+        state: NewsUiState,
+        actions: NewsActions = NewsActions(
+            onRefresh = {},
+            onSelectCategory = {},
+            onToggleSource = { _, _ -> },
+        ),
+    ) {
+        composeRule.setContent {
+            PDashTheme {
+                NewsScreen(state = state, actions = actions)
+            }
+        }
+    }
+
+    private companion object {
+        const val LOADING = "Carregando notícias…"
+        const val EMPTY = "Nenhuma notícia disponível. Toque em Atualizar."
+        const val NO_SOURCES = "Nenhuma fonte ativa nesta categoria."
+        const val STALE = "Desatualizado"
+        const val OFFLINE_NOTICE = "Sem conexão. Exibindo as notícias salvas."
+        const val REFRESH = "Atualizar"
+        const val REFRESHING = "Atualizando…"
+
+        val ARTICLE = NewsArticleUi(
+            id = "1",
+            title = "Nova versão do Android chega ao mercado",
+            summary = "Resumo curto.",
+            link = "https://example.com/noticia",
+            sourceName = "G1 Tecnologia",
+            publishedAtLabel = "01/03 11:30",
+        )
+    }
+}
