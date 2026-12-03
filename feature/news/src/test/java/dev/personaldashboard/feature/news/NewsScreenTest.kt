@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.news.model.NewsFreshness
 import org.junit.Assert.assertTrue
@@ -61,6 +62,17 @@ class NewsScreenTest {
     }
 
     @Test
+    fun collapsedSectionSummarisesTheHeadlinesInASingleLine() {
+        setScreen(
+            state = NewsUiState(loading = false, articles = listOf(ARTICLE), hasEnabledSources = true),
+            hostActions = SectionHostActions(expanded = false, onToggleExpanded = {}),
+        )
+
+        composeRule.onNodeWithText(text = "1 manchete").assertExists()
+        composeRule.onNodeWithText(text = ARTICLE.title).assertDoesNotExist()
+    }
+
+    @Test
     fun refreshInvokesTheAction() {
         var refreshed = false
         setScreen(
@@ -92,10 +104,11 @@ class NewsScreenTest {
             onSelectCategory = {},
             onToggleSource = { _, _ -> },
         ),
+        hostActions: SectionHostActions? = null,
     ) {
         composeRule.setContent {
             PDashTheme {
-                NewsScreen(state = state, actions = actions)
+                NewsScreen(state = state, actions = actions, hostActions = hostActions)
             }
         }
     }

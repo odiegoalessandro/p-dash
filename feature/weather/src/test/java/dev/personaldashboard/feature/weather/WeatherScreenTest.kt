@@ -3,6 +3,7 @@ package dev.personaldashboard.feature.weather
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.weather.freshness.ForecastFreshness
 import dev.personaldashboard.core.weather.repository.WeatherFailure
@@ -78,6 +79,17 @@ class WeatherScreenTest {
     }
 
     @Test
+    fun collapsedSectionShowsTheForecastInASingleLine() {
+        setScreen(
+            state = WeatherUiState(loading = false, locations = listOf(SOROCABA)),
+            hostActions = SectionHostActions(expanded = false, onToggleExpanded = {}),
+        )
+
+        composeRule.onNodeWithText(text = "Sorocaba · 24 °C").assertExists()
+        composeRule.onNodeWithText(text = "Parcialmente nublado").assertDoesNotExist()
+    }
+
+    @Test
     fun refreshInvokesTheAction() {
         var refreshed = false
         setScreen(
@@ -94,10 +106,11 @@ class WeatherScreenTest {
     private fun setScreen(
         state: WeatherUiState,
         actions: WeatherActions = WeatherActions(onRefresh = {}),
+        hostActions: SectionHostActions? = null,
     ) {
         composeRule.setContent {
             PDashTheme {
-                WeatherScreen(state = state, actions = actions)
+                WeatherScreen(state = state, actions = actions, hostActions = hostActions)
             }
         }
     }

@@ -5,6 +5,10 @@
     <string name="news_refreshing">Atualizando…</string>
     <string name="news_loading">Carregando notícias…</string>
     <string name="news_empty">Nenhuma notícia disponível. Toque em Atualizar.</string>
+    <plurals name="news_summary_articles">
+        <item quantity="one">%1$d manchete</item>
+        <item quantity="other">%1$d manchetes</item>
+    </plurals>
     <string name="news_no_sources">Nenhuma fonte ativa nesta categoria.</string>
     <string name="news_updated_at">Atualizado em %1$s</string>
     <string name="news_freshness_fresh">Atualizado</string>

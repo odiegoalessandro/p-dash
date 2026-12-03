@@ -18,11 +18,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.model.NewsCategory
 import dev.personaldashboard.core.news.model.NewsFreshness
@@ -43,13 +46,31 @@ fun NewsScreen(
         title = stringResource(R.string.news_title),
         modifier = modifier,
         hostActions = hostActions,
-        headerActions = { RefreshButton(refreshing = state.refreshing, onRefresh = actions.onRefresh) },
+        extras = SectionExtras(
+            summary = { SectionSummary(text = newsSummary(state = state)) },
+            headerActions = { RefreshButton(refreshing = state.refreshing, onRefresh = actions.onRefresh) },
+        ),
     ) {
         if (state.loading) {
             LoadingContent()
         } else {
             NewsContent(state = state, actions = actions)
         }
+    }
+}
+
+@Composable
+private fun newsSummary(state: NewsUiState): String {
+    val articleCount = state.articles.size
+    return when {
+        state.loading -> stringResource(R.string.news_loading)
+        !state.hasEnabledSources -> stringResource(R.string.news_no_sources)
+        articleCount == 0 -> stringResource(R.string.news_empty)
+        else -> pluralStringResource(
+            id = R.plurals.news_summary_articles,
+            count = articleCount,
+            articleCount,
+        )
     }
 }
 

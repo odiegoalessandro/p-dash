@@ -33,20 +33,23 @@ class DataStoreUiPreferencesRepositoryTest {
 
     @Test
     fun collapsingASectionRemovesOnlyThatSection() = runTest {
-        repository.setSectionExpanded(DashboardSection.NEWS, expanded = false)
+        repository.setSectionExpanded(DashboardSection.WEATHER, expanded = false)
 
         assertEquals(
-            DashboardSection.entries.toSet() - DashboardSection.NEWS,
+            setOf(DashboardSection.CALENDAR),
             repository.uiPreferences.first().expandedSections,
         )
     }
 
     @Test
     fun expandingACollapsedSectionAddsItBack() = runTest {
-        repository.setSectionExpanded(DashboardSection.TASKS, expanded = false)
-        repository.setSectionExpanded(DashboardSection.TASKS, expanded = true)
+        repository.setSectionExpanded(DashboardSection.WEATHER, expanded = false)
+        repository.setSectionExpanded(DashboardSection.WEATHER, expanded = true)
 
-        assertEquals(DashboardSection.entries.toSet(), repository.uiPreferences.first().expandedSections)
+        assertEquals(
+            setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR),
+            repository.uiPreferences.first().expandedSections,
+        )
     }
 
     @Test

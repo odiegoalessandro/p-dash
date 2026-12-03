@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Rule
@@ -43,11 +44,13 @@ class SectionHeaderLayoutTest {
                             expanded = true,
                             onToggleExpanded = {},
                         ),
-                        headerActions = {
-                            TextButton(onClick = {}) { Text(text = "Listas") }
-                            TextButton(onClick = {}) { Text(text = "Atualizar") }
-                            TextButton(onClick = {}) { Text(text = "Nova tarefa") }
-                        },
+                        extras = SectionExtras(
+                            headerActions = {
+                                TextButton(onClick = {}) { Text(text = "Listas") }
+                                TextButton(onClick = {}) { Text(text = "Atualizar") }
+                                TextButton(onClick = {}) { Text(text = "Nova tarefa") }
+                            },
+                        ),
                     ) {
                         Text(text = "conteúdo")
                     }

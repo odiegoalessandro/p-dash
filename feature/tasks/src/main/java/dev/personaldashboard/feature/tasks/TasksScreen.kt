@@ -29,7 +29,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.tasks.TasksFailure
 import dev.personaldashboard.core.tasks.TasksListOption
@@ -50,21 +52,24 @@ fun TasksScreen(
         title = stringResource(R.string.tasks_title),
         modifier = modifier,
         hostActions = hostActions,
-        headerActions = {
-            TextButton(onClick = { actions.onSetListPickerOpen(true) }, enabled = !state.loading) {
-                Text(text = stringResource(R.string.tasks_lists))
-            }
-            TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                Text(
-                    text = stringResource(
-                        if (state.refreshing) R.string.tasks_refreshing else R.string.tasks_refresh,
-                    ),
-                )
-            }
-            TextButton(onClick = actions.onCreateTask) {
-                Text(text = stringResource(R.string.tasks_new))
-            }
-        },
+        extras = SectionExtras(
+            summary = { SectionSummary(text = TasksSummary.text(state = state)) },
+            headerActions = {
+                TextButton(onClick = { actions.onSetListPickerOpen(true) }, enabled = !state.loading) {
+                    Text(text = stringResource(R.string.tasks_lists))
+                }
+                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
+                    Text(
+                        text = stringResource(
+                            if (state.refreshing) R.string.tasks_refreshing else R.string.tasks_refresh,
+                        ),
+                    )
+                }
+                TextButton(onClick = actions.onCreateTask) {
+                    Text(text = stringResource(R.string.tasks_new))
+                }
+            },
+        ),
     ) {
         if (state.loading) {
             LoadingContent()

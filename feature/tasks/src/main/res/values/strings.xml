@@ -13,6 +13,11 @@
     <string name="tasks_save">Salvar</string>
     <string name="tasks_saving">Salvando…</string>
     <string name="tasks_empty">Nenhuma tarefa nesta lista.</string>
+    <string name="tasks_summary_clear">Nenhuma tarefa pendente</string>
+    <plurals name="tasks_summary_pending">
+        <item quantity="one">%1$d tarefa pendente</item>
+        <item quantity="other">%1$d tarefas pendentes</item>
+    </plurals>
     <string name="tasks_no_lists">Nenhuma lista selecionada. Toque em Listas para escolher.</string>
     <string name="tasks_no_account">Conecte sua conta Google para ver as tarefas.</string>
     <string name="tasks_due">Vence em %1$s</string>

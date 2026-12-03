@@ -28,7 +28,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.youtube.YouTubeFreshness
 
 /**
@@ -47,15 +49,22 @@ fun YouTubeScreen(
         title = stringResource(R.string.youtube_title),
         modifier = modifier,
         hostActions = hostActions,
-        headerActions = {
-            TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                Text(
-                    text = stringResource(
-                        if (state.refreshing) R.string.youtube_refreshing else R.string.youtube_refresh,
-                    ),
-                )
-            }
-        },
+        extras = SectionExtras(
+            summary = { SectionSummary(text = YouTubeSummary.text(state = state)) },
+            headerActions = {
+                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
+                    Text(
+                        text = stringResource(
+                            if (state.refreshing) {
+                                R.string.youtube_refreshing
+                            } else {
+                                R.string.youtube_refresh
+                            },
+                        ),
+                    )
+                }
+            },
+        ),
     ) {
         when {
             !state.hasAccount -> NoAccountContent()
