@@ -27,6 +27,7 @@ fun PDashTheme(
     val useDarkColors = themeMode.isDark(systemInDarkTheme)
     MaterialTheme(
         colorScheme = if (useDarkColors) pdashDarkColorScheme else pdashLightColorScheme,
+        shapes = pdashShapes,
         typography = pdashTypography,
         content = content,
     )
