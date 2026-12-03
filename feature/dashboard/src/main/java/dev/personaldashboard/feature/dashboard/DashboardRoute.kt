@@ -27,8 +27,6 @@ fun DashboardRoute(
             onClose = onClose,
             onOpenSettings = onOpenSettings,
             onToggleSection = viewModel::toggleSection,
-            onMoveSectionUp = viewModel::moveSectionUp,
-            onMoveSectionDown = viewModel::moveSectionDown,
         ),
         sectionContent = sectionContent,
         modifier = modifier,

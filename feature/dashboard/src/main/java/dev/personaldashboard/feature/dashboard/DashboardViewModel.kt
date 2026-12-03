@@ -33,16 +33,4 @@ class DashboardViewModel @Inject constructor(
             preferencesRepository.setSectionExpanded(section = section, expanded = expanded)
         }
     }
-
-    fun moveSectionUp(section: DashboardSection) {
-        viewModelScope.launch {
-            preferencesRepository.moveSectionUp(section = section)
-        }
-    }
-
-    fun moveSectionDown(section: DashboardSection) {
-        viewModelScope.launch {
-            preferencesRepository.moveSectionDown(section = section)
-        }
-    }
 }

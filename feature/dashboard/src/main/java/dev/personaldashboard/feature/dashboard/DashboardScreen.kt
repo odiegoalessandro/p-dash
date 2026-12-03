@@ -75,17 +75,10 @@ private fun DashboardHeader(actions: DashboardActions) {
 private fun DashboardSection.hostActions(
     preferences: UiPreferences,
     actions: DashboardActions,
-): SectionHostActions {
-    val index = preferences.sectionOrder.indexOf(this)
-    return SectionHostActions(
-        expanded = this in preferences.expandedSections,
-        canMoveUp = index > 0,
-        canMoveDown = index in 0 until preferences.sectionOrder.lastIndex,
-        onToggleExpanded = { actions.onToggleSection(this) },
-        onMoveUp = { actions.onMoveSectionUp(this) },
-        onMoveDown = { actions.onMoveSectionDown(this) },
-    )
-}
+): SectionHostActions = SectionHostActions(
+    expanded = this in preferences.expandedSections,
+    onToggleExpanded = { actions.onToggleSection(this) },
+)
 
 private fun DashboardSection.titleRes(): Int = when (this) {
     DashboardSection.WEATHER -> R.string.section_weather
@@ -105,8 +98,6 @@ internal fun DashboardScreenPreview() {
                 onClose = {},
                 onOpenSettings = {},
                 onToggleSection = {},
-                onMoveSectionUp = {},
-                onMoveSectionDown = {},
             ),
             sectionContent = { section, hostActions ->
                 DashboardSectionCard(

@@ -4,8 +4,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -54,19 +54,8 @@ class DashboardScreenTest {
     }
 
     @Test
-    fun disablesMoveUpForTheFirstSectionAndMoveDownForTheLastOne() {
-        setDashboard(UiPreferences(sectionOrder = listOf(DashboardSection.NEWS, DashboardSection.WEATHER)))
-
-        composeRule.onAllNodesWithContentDescription(label = MOVE_UP)[0].assertIsNotEnabled()
-        composeRule.onAllNodesWithContentDescription(label = MOVE_UP)[1].assertIsEnabled()
-        composeRule.onAllNodesWithContentDescription(label = MOVE_DOWN)[0].assertIsEnabled()
-        composeRule.onAllNodesWithContentDescription(label = MOVE_DOWN)[1].assertIsNotEnabled()
-    }
-
-    @Test
-    fun forwardsReorderAndExpansionIntents() {
+    fun forwardsExpansionIntent() {
         val toggled = mutableListOf<DashboardSection>()
-        val moved = mutableListOf<Pair<String, DashboardSection>>()
         setDashboard(
             preferences = UiPreferences(
                 sectionOrder = listOf(DashboardSection.NEWS, DashboardSection.WEATHER),
@@ -76,22 +65,31 @@ class DashboardScreenTest {
                 onClose = {},
                 onOpenSettings = {},
                 onToggleSection = { section -> toggled += section },
-                onMoveSectionUp = { section -> moved += "up" to section },
-                onMoveSectionDown = { section -> moved += "down" to section },
             ),
         )
 
         composeRule.onAllNodesWithContentDescription(label = EXPAND)[0].performClick()
         composeRule.onAllNodesWithContentDescription(label = COLLAPSE)[0].performClick()
-        composeRule.onAllNodesWithContentDescription(label = MOVE_DOWN)[0].performClick()
-        composeRule.onAllNodesWithContentDescription(label = MOVE_UP)[1].performClick()
         composeRule.waitForIdle()
 
         assertEquals(listOf(DashboardSection.WEATHER, DashboardSection.NEWS), toggled)
-        assertEquals(
-            listOf("down" to DashboardSection.NEWS, "up" to DashboardSection.WEATHER),
-            moved,
+    }
+
+    @Test
+    fun reorderControlsAreNotRenderedOnTheDashboard() {
+        setDashboard(
+            UiPreferences(
+                sectionOrder = listOf(DashboardSection.NEWS, DashboardSection.WEATHER),
+                expandedSections = emptySet(),
+            ),
         )
+
+        composeRule.onAllNodesWithContentDescription(label = MOVE_UP).assertCountEquals(0)
+        composeRule.onAllNodesWithContentDescription(label = MOVE_DOWN).assertCountEquals(0)
+        // The disclosure chevron remains the only header control on each card.
+        composeRule.onAllNodesWithContentDescription(label = EXPAND)
+            .get(index = 0)
+            .assertIsDisplayed()
     }
 
     @Test
@@ -104,8 +102,6 @@ class DashboardScreenTest {
                 onClose = { closed = true },
                 onOpenSettings = { settingsOpened = true },
                 onToggleSection = {},
-                onMoveSectionUp = {},
-                onMoveSectionDown = {},
             ),
         )
 
@@ -150,8 +146,6 @@ class DashboardScreenTest {
         onClose = {},
         onOpenSettings = {},
         onToggleSection = {},
-        onMoveSectionUp = {},
-        onMoveSectionDown = {},
     )
 
     private fun sectionTag(section: DashboardSection) = "section:${section.name}"
