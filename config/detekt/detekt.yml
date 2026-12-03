@@ -1,0 +1,20 @@
+build:
+  maxIssues: 0
+
+complexity:
+  TooManyFunctions:
+    # The Room schema aggregator and its Hilt module each expose one entry per
+    # aggregate root. The count grew with the integration tables; splitting the
+    # database would break the single-transaction guarantees the outbox relies on.
+    thresholdInClasses: 14
+    thresholdInObjects: 14
+
+formatting:
+  active: true
+  android: false
+  autoCorrect: false
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable
