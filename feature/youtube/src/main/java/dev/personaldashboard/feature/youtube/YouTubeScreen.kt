@@ -19,7 +19,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +36,7 @@ import dev.personaldashboard.core.designsystem.components.FreshnessSignal
 import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.youtube.YouTubeFreshness
@@ -63,17 +63,7 @@ fun YouTubeScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = YouTubeSummary.text(state = state)) },
             headerActions = {
-                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                    Text(
-                        text = stringResource(
-                            if (state.refreshing) {
-                                R.string.youtube_refreshing
-                            } else {
-                                R.string.youtube_refresh
-                            },
-                        ),
-                    )
-                }
+                SectionRefreshAction(refreshing = state.refreshing, onRefresh = actions.onRefresh)
             },
         ),
     ) {

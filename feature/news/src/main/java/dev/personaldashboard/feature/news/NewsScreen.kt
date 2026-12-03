@@ -25,6 +25,7 @@ import dev.personaldashboard.core.designsystem.components.FreshnessSignal
 import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
@@ -55,7 +56,7 @@ fun NewsScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = newsSummary(state = state)) },
             headerActions = {
-                RefreshButton(refreshing = state.refreshing, onRefresh = actions.onRefresh)
+                SectionRefreshAction(refreshing = state.refreshing, onRefresh = actions.onRefresh)
                 SectionSettingsAction(onOpenSettings = actions.onOpenSettings)
             },
         ),
@@ -110,15 +111,6 @@ private fun NewsContent(state: NewsUiState, actions: NewsActions) {
     }
     state.failure?.let { failure ->
         ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
-    }
-}
-
-@Composable
-private fun RefreshButton(refreshing: Boolean, onRefresh: () -> Unit) {
-    TextButton(onClick = onRefresh, enabled = !refreshing) {
-        Text(
-            text = stringResource(if (refreshing) R.string.news_refreshing else R.string.news_refresh),
-        )
     }
 }
 

@@ -32,6 +32,7 @@ import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
@@ -60,13 +61,7 @@ fun TasksScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = TasksSummary.text(state = state)) },
             headerActions = {
-                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                    Text(
-                        text = stringResource(
-                            if (state.refreshing) R.string.tasks_refreshing else R.string.tasks_refresh,
-                        ),
-                    )
-                }
+                SectionRefreshAction(refreshing = state.refreshing, onRefresh = actions.onRefresh)
                 TextButton(onClick = actions.onCreateTask) {
                     Text(text = stringResource(R.string.tasks_new))
                 }

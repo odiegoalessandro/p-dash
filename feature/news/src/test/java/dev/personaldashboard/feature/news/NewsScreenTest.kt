@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.FRESHNESS_SIGNAL_TAG
+import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_TITLE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -129,7 +130,7 @@ class NewsScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText(text = REFRESH).performClick()
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).performClick()
         composeRule.waitForIdle()
 
         assertTrue(refreshed)
@@ -139,7 +140,7 @@ class NewsScreenTest {
     fun disablesRefreshWhileARefreshIsRunning() {
         setScreen(NewsUiState(loading = false, refreshing = true))
 
-        composeRule.onNodeWithText(text = REFRESHING).assertIsNotEnabled()
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).assertIsNotEnabled()
     }
 
     @Test
@@ -185,8 +186,6 @@ class NewsScreenTest {
         const val EMPTY_ACTION = "Atualizar agora"
         const val NO_SOURCES = "Nenhuma fonte ativa nesta categoria."
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo as notícias salvas."
-        const val REFRESH = "Atualizar"
-        const val REFRESHING = "Atualizando…"
         const val TECHNOLOGY_LABEL = "Tecnologia"
         const val ECONOMY_LABEL = "Economia"
 

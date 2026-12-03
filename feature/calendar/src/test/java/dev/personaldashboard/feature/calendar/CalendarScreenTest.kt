@@ -1,10 +1,12 @@
 package dev.personaldashboard.feature.calendar
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.model.SelectedCalendar
@@ -42,6 +44,32 @@ class CalendarScreenTest {
         composeRule.waitForIdle()
 
         assertTrue(opened)
+    }
+
+    @Test
+    fun refreshInvokesTheAction() {
+        var refreshed = false
+        setScreen(
+            state = connectedState(),
+            actions = CalendarActions(
+                onRefresh = { refreshed = true },
+                onNewEvent = {},
+                onEditEvent = {},
+                onOpenSettings = {},
+            ),
+        )
+
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
+    }
+
+    @Test
+    fun disablesRefreshWhileARefreshIsRunning() {
+        setScreen(connectedState().copy(isRefreshing = true))
+
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).assertIsNotEnabled()
     }
 
     private fun connectedState(): CalendarUiState = CalendarUiState(

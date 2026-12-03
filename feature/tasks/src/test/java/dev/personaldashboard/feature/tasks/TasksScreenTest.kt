@@ -1,11 +1,13 @@
 package dev.personaldashboard.feature.tasks
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Assert.assertTrue
@@ -47,6 +49,27 @@ class TasksScreenTest {
         composeRule.waitForIdle()
 
         assertTrue(opened)
+    }
+
+    @Test
+    fun refreshInvokesTheAction() {
+        var refreshed = false
+        setScreen(
+            state = TasksUiState(loading = false, accountId = "account"),
+            actions = TasksActions(onRefresh = { refreshed = true }),
+        )
+
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
+    }
+
+    @Test
+    fun disablesRefreshWhileARefreshIsRunning() {
+        setScreen(TasksUiState(loading = false, accountId = "account", refreshing = true))
+
+        composeRule.onNodeWithTag(testTag = SECTION_REFRESH_ACTION_TAG).assertIsNotEnabled()
     }
 
     @Test
