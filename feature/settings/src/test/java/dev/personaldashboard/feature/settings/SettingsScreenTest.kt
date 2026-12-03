@@ -1,16 +1,20 @@
 package dev.personaldashboard.feature.settings
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.common.preferences.ThemeMode
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,20 +77,61 @@ class SettingsScreenTest {
         assertEquals(listOf(ThemeMode.LIGHT), selected)
     }
 
+    @Test
+    fun closeIconInvokesCallback() {
+        var closed = false
+        setScreen(onClose = { closed = true })
+
+        composeRule.onNodeWithContentDescription(label = CLOSE).performClick()
+
+        assertTrue(closed)
+    }
+
+    @Test
+    fun appearanceGroupDoesNotRepeatItsTitle() {
+        setScreen()
+
+        composeRule.onNodeWithText(text = APPEARANCE).performClick()
+
+        composeRule.onAllNodesWithText(text = APPEARANCE).assertCountEquals(1)
+    }
+
+    @Test
+    fun notificationsGroupDoesNotRepeatItsTitle() {
+        setScreen(
+            notifications = {
+                NotificationsSection(
+                    state = SettingsUiState(),
+                    actions = NotificationActions(
+                        onPermissionResult = { _, _ -> },
+                        onRefreshPermission = {},
+                        onOpenNotificationSettings = {},
+                    ),
+                )
+            },
+        )
+
+        composeRule.onNodeWithText(text = NOTIFICATIONS).performClick()
+
+        composeRule.onAllNodesWithText(text = NOTIFICATIONS).assertCountEquals(1)
+    }
+
     private fun setScreen(
         state: SettingsUiState = SettingsUiState(),
         actions: SettingsActions = noopActions(),
+        onClose: () -> Unit = {},
+        notifications: @Composable ColumnScope.() -> Unit = { Text(text = NOTIFICATIONS_STUB) },
     ) {
         composeRule.setContent {
             PDashTheme {
                 SettingsScreen(
                     state = state,
                     actions = actions,
-                    onClose = {},
+                    onClose = onClose,
                     sections = SettingsSections(
                         account = { Text(text = ACCOUNT_STUB) },
                         integrations = { Text(text = INTEGRATIONS_STUB) },
-                        notifications = { Text(text = NOTIFICATIONS_STUB) },
+                        notifications = notifications,
                     ),
                 )
             }
@@ -111,5 +156,6 @@ class SettingsScreenTest {
         const val EXPAND_GROUP = "Expandir grupo"
         const val COLLAPSE_GROUP = "Recolher grupo"
         const val LIGHT_THEME = "Claro"
+        const val CLOSE = "Fechar"
     }
 }

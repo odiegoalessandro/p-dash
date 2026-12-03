@@ -21,15 +21,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * Standard dashboard section container: a Material 3 card with a title, an
- * optional title action slot (reorder/expand controls always stay beside the
- * title) and a header action slot that wraps onto its own line. Keeping the two
- * slots apart prevents a section with many actions (for example Google Tasks)
- * from squeezing the title and the controls to zero width on narrow screens.
+ * Standard dashboard section container: a Material 3 card with an optional
+ * title, an optional title action slot (reorder/expand controls always stay
+ * beside the title) and a header action slot that wraps onto its own line.
+ * Keeping the two slots apart prevents a section with many actions (for example
+ * Google Tasks) from squeezing the title and the controls to zero width on
+ * narrow screens. A null [title] omits the header row, for cards whose parent
+ * already renders the heading.
  */
 @Composable
 fun SectionCard(
-    title: String,
+    title: String? = null,
     modifier: Modifier = Modifier,
     titleActions: @Composable RowScope.() -> Unit = {},
     headerActions: @Composable RowScope.() -> Unit = {},
@@ -43,18 +45,20 @@ fun SectionCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
         Column(modifier = Modifier.padding(all = 16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = title,
-                    modifier = Modifier.weight(weight = 1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                titleActions()
+            if (title != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = title,
+                        modifier = Modifier.weight(weight = 1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    titleActions()
+                }
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
