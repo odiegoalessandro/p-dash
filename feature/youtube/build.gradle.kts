@@ -14,6 +14,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:authentication"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:model"))
     implementation(project(":core:youtube"))

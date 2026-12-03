@@ -43,10 +43,12 @@ class YouTubeDtoMappersTest {
 
     @Test
     fun prefersVideoPublishedOverSnippetPublished() {
-        val video = playlistItem(
-            videoId = "video-1",
-            publishedAt = "2026-12-01T10:00:00Z",
-            videoPublishedAt = "2026-12-02T09:30:00Z",
+        val video = videoPage(
+            playlistItem(
+                videoId = "video-1",
+                publishedAt = "2026-12-01T10:00:00Z",
+                videoPublishedAt = "2026-12-02T09:30:00Z",
+            ),
         ).toVideos("account", fetchedAt).single()
 
         assertEquals(Instant.parse("2026-12-02T09:30:00Z"), video.publishedAt)
@@ -54,10 +56,12 @@ class YouTubeDtoMappersTest {
 
     @Test
     fun fallsBackToSnippetPublishedWhenVideoPublishedIsMissing() {
-        val video = playlistItem(
-            videoId = "video-1",
-            publishedAt = "2026-12-01T10:00:00Z",
-            videoPublishedAt = null,
+        val video = videoPage(
+            playlistItem(
+                videoId = "video-1",
+                publishedAt = "2026-12-01T10:00:00Z",
+                videoPublishedAt = null,
+            ),
         ).toVideos("account", fetchedAt).single()
 
         assertEquals(Instant.parse("2026-12-01T10:00:00Z"), video.publishedAt)
@@ -79,24 +83,30 @@ class YouTubeDtoMappersTest {
 
     @Test
     fun picksTheBestThumbnailAvailable() {
-        val withHigh = playlistItem(
-            videoId = "high",
-            thumbnails = ThumbnailsDto(
-                defaultThumbnail = ThumbnailDto("default"),
-                medium = ThumbnailDto("medium"),
-                high = ThumbnailDto("high"),
+        val withHigh = videoPage(
+            playlistItem(
+                videoId = "high",
+                thumbnails = ThumbnailsDto(
+                    defaultThumbnail = ThumbnailDto("default"),
+                    medium = ThumbnailDto("medium"),
+                    high = ThumbnailDto("high"),
+                ),
             ),
         ).toVideos("account", fetchedAt).single()
-        val withMedium = playlistItem(
-            videoId = "medium",
-            thumbnails = ThumbnailsDto(
-                defaultThumbnail = ThumbnailDto("default"),
-                medium = ThumbnailDto("medium"),
+        val withMedium = videoPage(
+            playlistItem(
+                videoId = "medium",
+                thumbnails = ThumbnailsDto(
+                    defaultThumbnail = ThumbnailDto("default"),
+                    medium = ThumbnailDto("medium"),
+                ),
             ),
         ).toVideos("account", fetchedAt).single()
-        val withDefault = playlistItem(
-            videoId = "default",
-            thumbnails = ThumbnailsDto(defaultThumbnail = ThumbnailDto("default")),
+        val withDefault = videoPage(
+            playlistItem(
+                videoId = "default",
+                thumbnails = ThumbnailsDto(defaultThumbnail = ThumbnailDto("default")),
+            ),
         ).toVideos("account", fetchedAt).single()
 
         assertEquals("high", withHigh.thumbnailUrl)
@@ -128,7 +138,9 @@ class YouTubeDtoMappersTest {
 
     @Test
     fun carriesAccountAndFetchTimestamps() {
-        val video = playlistItem(videoId = "video-1").toVideos("account-42", fetchedAt).single()
+        val video = videoPage(playlistItem(videoId = "video-1"))
+            .toVideos("account-42", fetchedAt)
+            .single()
 
         assertEquals("account-42", video.accountId)
         assertEquals(fetchedAt, video.fetchedAt)
@@ -168,6 +180,8 @@ class YouTubeDtoMappersTest {
             videoPublishedAt = videoPublishedAt,
         ),
     )
+
+    private fun videoPage(vararg items: PlaylistItemDto) = PlaylistItemListResponse(items = items.toList())
 
     private fun snippet(
         publishedAt: String?,

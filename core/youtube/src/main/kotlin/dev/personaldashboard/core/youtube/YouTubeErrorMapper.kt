@@ -44,10 +44,11 @@ internal class YouTubeErrorMapper @Inject constructor(
 
     private fun HttpException.errorReason(): String? {
         val body = response()?.errorBody()?.string() ?: return null
-        val envelope = runCatching {
-            json.decodeFromString<GoogleErrorEnvelope>(body)
-        }.getOrNull() ?: return null
-        val details = envelope.error?.errors.orEmpty()
+        val details = runCatching { json.decodeFromString<GoogleErrorEnvelope>(body) }
+            .getOrNull()
+            ?.error
+            ?.errors
+            .orEmpty()
         return details.firstOrNull { it.reason == REASON_QUOTA_EXCEEDED }?.reason
             ?: details.firstOrNull { it.domain == DOMAIN_YOUTUBE_QUOTA }?.reason
             ?: details.firstOrNull()?.reason

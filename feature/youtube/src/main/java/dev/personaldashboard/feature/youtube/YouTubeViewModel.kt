@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.personaldashboard.core.authentication.ActiveAccountStore
 import dev.personaldashboard.core.model.YouTubeVideo
 import dev.personaldashboard.core.youtube.IntegrationsResult
 import dev.personaldashboard.core.youtube.YouTubeFailure
@@ -30,16 +31,20 @@ private val PUBLISHED_FORMATTER: DateTimeFormatter =
 
 /**
  * Combines the Room-backed upload cache with the local channel filter and the
- * in-flight refresh. The account id arrives through navigation state; without it
- * the section renders a "connect your account" state and never touches the cache.
+ * in-flight refresh. The account id arrives through navigation state; the
+ * dashboard slot has none, so it falls back to the persisted active account.
+ * Without an account the section renders a "connect your account" state and
+ * never touches the cache.
  */
 @HiltViewModel
 class YouTubeViewModel @Inject constructor(
     private val repository: YouTubeRepository,
     private val clock: Clock,
     savedStateHandle: SavedStateHandle,
+    accountStore: ActiveAccountStore,
 ) : ViewModel() {
-    private val accountId: String? = savedStateHandle[ACCOUNT_ID_KEY]
+    private val accountId: String? =
+        savedStateHandle[ACCOUNT_ID_KEY] ?: accountStore.load()?.subject
     private val selectedChannelId = MutableStateFlow<String?>(null)
     private val refreshState = MutableStateFlow(RefreshState())
 

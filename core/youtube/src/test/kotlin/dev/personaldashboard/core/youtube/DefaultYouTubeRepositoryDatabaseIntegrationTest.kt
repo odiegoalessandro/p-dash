@@ -68,8 +68,8 @@ class DefaultYouTubeRepositoryDatabaseIntegrationTest {
         seedAccount()
         enqueue(okBody(TWO_SUBSCRIPTIONS))
         enqueue(okBody(TWO_UPLOAD_PLAYLISTS))
-        enqueue(okBody(videosBody(video(id = "video-1", channelId = "channel-1", publishedAt = "2026-12-01T10:00:00Z"))))
-        enqueue(okBody(videosBody(video(id = "video-2", channelId = "channel-2", publishedAt = "2026-12-02T09:00:00Z"))))
+        enqueue(okBody(uploadedVideo("video-1", "channel-1", "2026-12-01T10:00:00Z")))
+        enqueue(okBody(uploadedVideo("video-2", "channel-2", "2026-12-02T09:00:00Z")))
 
         val summary = success(repository.refresh(ACCOUNT))
 
@@ -136,7 +136,7 @@ class DefaultYouTubeRepositoryDatabaseIntegrationTest {
                 ),
             ),
         )
-        enqueue(okBody(videosBody(video(id = "video-1", channelId = "channel-1", publishedAt = "2026-12-02T09:00:00Z"))))
+        enqueue(okBody(uploadedVideo("video-1", "channel-1", "2026-12-02T09:00:00Z")))
 
         val summary = success(repository.refresh(ACCOUNT))
 
@@ -153,7 +153,7 @@ class DefaultYouTubeRepositoryDatabaseIntegrationTest {
         enqueue(okBody(TWO_SUBSCRIPTIONS))
         enqueue(okBody(TWO_UPLOAD_PLAYLISTS))
         enqueue(statusBody(code = 404))
-        enqueue(okBody(videosBody(video(id = "video-2", channelId = "channel-2", publishedAt = "2026-12-02T09:00:00Z"))))
+        enqueue(okBody(uploadedVideo("video-2", "channel-2", "2026-12-02T09:00:00Z")))
 
         val summary = success(repository.refresh(ACCOUNT))
 
@@ -179,7 +179,7 @@ class DefaultYouTubeRepositoryDatabaseIntegrationTest {
         database.youtubeDao().upsertVideos(
             listOf(video(fetchedAt = NOW.minus(Duration.ofDays(8)), videoId = "expired-video")),
         )
-        enqueue(okBody(videosBody(video(id = "fresh-video", channelId = "channel-1", publishedAt = "2026-12-02T09:00:00Z"))))
+        enqueue(okBody(uploadedVideo("fresh-video", "channel-1", "2026-12-02T09:00:00Z")))
 
         success(repository.refresh(ACCOUNT))
 
@@ -308,6 +308,9 @@ class DefaultYouTubeRepositoryDatabaseIntegrationTest {
 
         fun videosBody(vararg items: String): String =
             """{"items":[${items.joinToString(separator = ",")}]}"""
+
+        fun uploadedVideo(id: String, channelId: String, publishedAt: String): String =
+            videosBody(video(id = id, channelId = channelId, publishedAt = publishedAt))
 
         fun video(id: String, channelId: String, publishedAt: String): String = """
             {

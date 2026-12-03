@@ -7,9 +7,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.personaldashboard.core.network.RetrofitFactory
 import dev.personaldashboard.core.youtube.DefaultYouTubeRepository
-import dev.personaldashboard.core.youtube.YouTubeApi
 import dev.personaldashboard.core.youtube.YouTubeEndpoints
 import dev.personaldashboard.core.youtube.YouTubeRepository
+import dev.personaldashboard.core.youtube.api.YouTubeApi
 import javax.inject.Singleton
 
 /**

@@ -19,7 +19,6 @@ import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
 
@@ -227,9 +226,9 @@ internal class DefaultYouTubeRepository @Inject constructor(
             block()
         } catch (error: HttpException) {
             throw YouTubeRemoteFailure(errorMapper.map(error))
-        } catch (error: SerializationException) {
+        } catch (_: SerializationException) {
             throw YouTubeRemoteFailure(YouTubeFailure.MalformedResponse)
-        } catch (error: IOException) {
+        } catch (_: IOException) {
             throw YouTubeRemoteFailure(YouTubeFailure.NetworkUnavailable)
         }
 

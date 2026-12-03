@@ -12,9 +12,11 @@ enum class YouTubeFreshness {
     EXPIRED,
 }
 
+private const val STALE_AFTER_HOURS = 6L
+
 /** Cache-lifetime budgets shared by the repository, the DAO pruning and the UI. */
 internal object YouTubeCachePolicy {
-    val STALE_AFTER: Duration = Duration.ofHours(6)
+    val STALE_AFTER: Duration = Duration.ofHours(STALE_AFTER_HOURS)
     val RETENTION: Duration = Duration.ofDays(YouTubeEndpoints.VIDEO_RETENTION_DAYS)
 }
 

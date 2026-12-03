@@ -13,6 +13,7 @@ import org.junit.Test
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import retrofit2.Response as RetrofitResponse
 
 class YouTubeErrorMapperTest {
     private val mapper = YouTubeErrorMapper(NetworkModule.provideJson())
@@ -96,15 +97,16 @@ class YouTubeErrorMapperTest {
         body: String = "",
         headers: Map<String, String> = emptyMap(),
     ): HttpException {
-        val response = Response.Builder()
+        val errorBody = body.toResponseBody(JSON_MEDIA_TYPE)
+        val rawResponse = Response.Builder()
             .request(Request.Builder().url("https://www.googleapis.com/youtube/v3/").build())
             .protocol(Protocol.HTTP_1_1)
             .code(code)
             .message("error")
             .headers(Headers.headersOf(*headers.flatMap { listOf(it.key, it.value) }.toTypedArray()))
-            .body(body.toResponseBody(JSON_MEDIA_TYPE))
+            .body(errorBody)
             .build()
-        return HttpException(response)
+        return HttpException(RetrofitResponse.error<Unit>(errorBody, rawResponse))
     }
 
     private companion object {

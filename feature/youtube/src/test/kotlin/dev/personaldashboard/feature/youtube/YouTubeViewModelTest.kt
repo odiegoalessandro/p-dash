@@ -1,6 +1,8 @@
 package dev.personaldashboard.feature.youtube
 
 import androidx.lifecycle.SavedStateHandle
+import dev.personaldashboard.core.authentication.ActiveAccountStore
+import dev.personaldashboard.core.authentication.GoogleAccount
 import dev.personaldashboard.core.model.YouTubeChannel
 import dev.personaldashboard.core.model.YouTubeVideo
 import dev.personaldashboard.core.youtube.IntegrationsResult
@@ -63,7 +65,7 @@ internal class YouTubeViewModelTest {
                     channelId = "a",
                     channelTitle = "Canal A",
                     title = "Antigo",
-                    publishedAt = NOW.minusSeconds(seconds = 3_600),
+                    publishedAt = NOW.minusSeconds(3_600),
                 ),
                 video(id = "v3", channelId = "b", channelTitle = "Canal B", title = "Outro"),
             ),
@@ -197,15 +199,26 @@ internal class YouTubeViewModelTest {
         assertEquals(ACCOUNT, repository.observedAccountId)
     }
 
+    @Test
+    fun fallsBackToThePersistedAccountWhenNavigationStateIsMissing() {
+        val repository = FakeYouTubeRepository()
+
+        val state = viewModel(repository, accountId = null, storedAccount = ACCOUNT).uiState.value
+
+        assertTrue(state.hasAccount)
+        assertEquals(ACCOUNT, repository.observedAccountId)
+    }
+
     private fun viewModel(
         repository: YouTubeRepository,
         accountId: String? = ACCOUNT,
         clock: Clock = fixedClock(),
+        storedAccount: String? = null,
     ): YouTubeViewModel {
         val handle = accountId
             ?.let { id -> SavedStateHandle(mapOf(YouTubeViewModel.ACCOUNT_ID_KEY to id)) }
             ?: SavedStateHandle()
-        return YouTubeViewModel(repository, clock, handle)
+        return YouTubeViewModel(repository, clock, handle, FakeActiveAccountStore(storedAccount))
     }
 
     private fun fixedClock(now: Instant = NOW): Clock = Clock.fixed(now, ZoneOffset.UTC)
@@ -216,7 +229,6 @@ internal class YouTubeViewModelTest {
         channelTitle: String = "Canal",
         title: String = "Vídeo",
         publishedAt: Instant = NOW,
-        fetchedAt: Instant = NOW,
     ): YouTubeVideo = YouTubeVideo(
         accountId = ACCOUNT,
         videoId = id,
@@ -224,7 +236,7 @@ internal class YouTubeViewModelTest {
         channelTitle = channelTitle,
         title = title,
         publishedAt = publishedAt,
-        fetchedAt = fetchedAt,
+        fetchedAt = publishedAt,
     )
 
     private class FakeYouTubeRepository(
@@ -263,6 +275,14 @@ internal class YouTubeViewModelTest {
             if (throwOnRefresh) error("refresh failed")
             return result
         }
+    }
+
+    private class FakeActiveAccountStore(private val subject: String?) : ActiveAccountStore {
+        override fun load(): GoogleAccount? = subject?.let { GoogleAccount(subject = it) }
+
+        override fun save(account: GoogleAccount) = Unit
+
+        override fun clear() = Unit
     }
 
     private companion object {

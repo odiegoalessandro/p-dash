@@ -5,7 +5,7 @@
     <string name="youtube_refreshing">Atualizando…</string>
     <string name="youtube_loading">Carregando vídeos…</string>
     <string name="youtube_empty">Nenhum vídeo recente dos canais inscritos.</string>
-    <string name="youtube_no_account">Conecte sua conta Google para ver os vídeos.</string>
+    <string name="youtube_no_account">Conecte sua conta Google em Ajustes e autorize o YouTube para ver os vídeos.</string>
     <string name="youtube_filter_all">Todos</string>
     <string name="youtube_updated_at">Atualizado em %1$s</string>
     <string name="youtube_freshness_fresh">Atualizado</string>
@@ -15,7 +15,7 @@
     <string name="youtube_offline">Sem conexão. Exibindo os vídeos salvos.</string>
     <string name="youtube_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
     <string name="youtube_quota_exceeded">Cota diária do YouTube esgotada. Os vídeos salvos continuam disponíveis; a atualização volta após a meia-noite no Pacífico.</string>
-    <string name="youtube_unauthorized">Autorização do YouTube expirada. Reconecte sua conta Google.</string>
+    <string name="youtube_unauthorized">Autorização do YouTube necessária. Em Ajustes, toque em \"Autorizar YouTube\" na conta Google.</string>
     <string name="youtube_refresh_failed">Não foi possível atualizar. Exibindo os vídeos salvos.</string>
     <string name="youtube_attribution">Metadados por YouTube</string>
 </resources>

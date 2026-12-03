@@ -25,11 +25,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import dev.personaldashboard.core.designsystem.components.SectionCard
-import dev.personaldashboard.core.designsystem.theme.PDashTheme
+import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.youtube.YouTubeFreshness
 
 /**
@@ -42,10 +41,12 @@ fun YouTubeScreen(
     state: YouTubeUiState,
     actions: YouTubeActions,
     modifier: Modifier = Modifier,
+    hostActions: SectionHostActions? = null,
 ) {
-    SectionCard(
+    DashboardSectionCard(
         title = stringResource(R.string.youtube_title),
         modifier = modifier,
+        hostActions = hostActions,
         headerActions = {
             TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
                 Text(
@@ -231,40 +232,4 @@ private fun FailureNotice(failure: YouTubeUiFailure) {
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodySmall,
     )
-}
-
-@Preview(name = "YouTube")
-@Composable
-internal fun YouTubeScreenPreview() {
-    val video = YouTubeVideoUi(
-        videoId = "abc123",
-        channelId = "channel-1",
-        channelTitle = "Canal Exemplo",
-        title = "Um vídeo de exemplo",
-        publishedAtLabel = "02/12 09:00",
-        thumbnailUrl = null,
-        watchUrl = "https://www.youtube.com/watch?v=abc123",
-    )
-    PDashTheme {
-        YouTubeScreen(
-            state = YouTubeUiState(
-                loading = false,
-                hasAccount = true,
-                videos = listOf(video),
-                groups = listOf(
-                    YouTubeChannelGroupUi(
-                        channelId = "channel-1",
-                        channelTitle = "Canal Exemplo",
-                        videos = listOf(video),
-                    ),
-                ),
-                channels = listOf(YouTubeChannelOptionUi("channel-1", "Canal Exemplo")),
-                selectedChannelId = null,
-                refreshing = false,
-                freshness = YouTubeFreshness.STALE,
-                updatedAtLabel = "02/12 09:00",
-            ),
-            actions = YouTubeActions(onRefresh = {}, onSelectChannel = {}),
-        )
-    }
 }
