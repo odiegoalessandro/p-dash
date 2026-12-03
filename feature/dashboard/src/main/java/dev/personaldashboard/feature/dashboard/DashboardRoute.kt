@@ -20,9 +20,10 @@ fun DashboardRoute(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = viewModel(),
 ) {
-    val preferences by viewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     DashboardScreen(
-        preferences = preferences,
+        preferences = state.preferences,
+        syncStatus = state.syncStatus,
         actions = DashboardActions(
             onClose = onClose,
             onOpenSettings = onOpenSettings,

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,6 +51,7 @@ fun DashboardScreen(
     actions: DashboardActions,
     sectionContent: @Composable (DashboardSection, SectionHostActions) -> Unit,
     modifier: Modifier = Modifier,
+    syncStatus: SyncStatus = SyncStatus(),
 ) {
     Card(
         modifier = modifier.fillMaxWidth().heightIn(max = 640.dp),
@@ -61,7 +64,7 @@ fun DashboardScreen(
                 .padding(all = 16.dp),
             verticalArrangement = Arrangement.spacedBy(space = 12.dp),
         ) {
-            DashboardHeader(actions = actions)
+            DashboardHeader(actions = actions, syncStatus = syncStatus)
             preferences.sectionOrder.forEach { section ->
                 sectionContent(section, section.hostActions(preferences, actions))
             }
@@ -70,7 +73,7 @@ fun DashboardScreen(
 }
 
 @Composable
-private fun DashboardHeader(actions: DashboardActions) {
+private fun DashboardHeader(actions: DashboardActions, syncStatus: SyncStatus) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -82,6 +85,9 @@ private fun DashboardHeader(actions: DashboardActions) {
                 brush = PDashGradients.accentBrush(),
             ),
         )
+        if (syncStatus.isVisible) {
+            SyncStatusChip(syncStatus = syncStatus)
+        }
         IconButton(onClick = actions.onOpenSettings) {
             Icon(
                 imageVector = Icons.Default.Settings,
@@ -95,6 +101,39 @@ private fun DashboardHeader(actions: DashboardActions) {
             )
         }
     }
+}
+
+/**
+ * Read-only sync health chip (D10). It only surfaces what the outbox and
+ * connectivity already report and never triggers synchronization.
+ */
+@Composable
+private fun SyncStatusChip(syncStatus: SyncStatus) {
+    val label = when {
+        !syncStatus.isOnline && syncStatus.pendingCount > 0 -> pluralStringResource(
+            id = R.plurals.dashboard_sync_offline_pending,
+            count = syncStatus.pendingCount,
+            syncStatus.pendingCount,
+        )
+        !syncStatus.isOnline -> stringResource(R.string.dashboard_sync_offline)
+        else -> pluralStringResource(
+            id = R.plurals.dashboard_sync_pending,
+            count = syncStatus.pendingCount,
+            syncStatus.pendingCount,
+        )
+    }
+    Text(
+        text = label,
+        modifier = Modifier
+            .padding(end = 4.dp)
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(percent = 50),
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelSmall,
+    )
 }
 
 private fun DashboardSection.hostActions(

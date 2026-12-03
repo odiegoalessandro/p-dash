@@ -3,6 +3,15 @@
     <string name="dashboard_title">PDash</string>
     <string name="dashboard_close">Fechar</string>
     <string name="dashboard_settings">Ajustes</string>
+    <string name="dashboard_sync_offline">Offline</string>
+    <plurals name="dashboard_sync_pending">
+        <item quantity="one">%d pendente</item>
+        <item quantity="other">%d pendentes</item>
+    </plurals>
+    <plurals name="dashboard_sync_offline_pending">
+        <item quantity="one">Offline · %d pendente</item>
+        <item quantity="other">Offline · %d pendentes</item>
+    </plurals>
     <string name="section_weather">Clima</string>
     <string name="section_news">Notícias</string>
     <string name="section_youtube">YouTube</string>

@@ -124,15 +124,46 @@ class DashboardScreenTest {
         composeRule.onAllNodesWithText(text = CLOSE).assertCountEquals(0)
     }
 
+    @Test
+    fun hidesSyncChipWhenOnlineWithNothingPending() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 0, isOnline = true))
+
+        composeRule.onAllNodesWithText(text = OFFLINE).assertCountEquals(0)
+        composeRule.onAllNodesWithText(text = "pendentes", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun showsOfflineChipWhenOffline() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 0, isOnline = false))
+
+        composeRule.onNodeWithText(text = OFFLINE).assertExists()
+    }
+
+    @Test
+    fun showsPendingCountWhenOnline() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 2, isOnline = true))
+
+        composeRule.onNodeWithText(text = "2 pendentes").assertExists()
+    }
+
+    @Test
+    fun showsCombinedChipWhenOfflineWithPending() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 1, isOnline = false))
+
+        composeRule.onNodeWithText(text = "Offline · 1 pendente").assertExists()
+    }
+
     private fun setDashboard(
         preferences: UiPreferences,
         actions: DashboardActions = noopActions(),
+        syncStatus: SyncStatus = SyncStatus(),
     ) {
         composeRule.setContent {
             PDashTheme {
                 DashboardScreen(
                     preferences = preferences,
                     actions = actions,
+                    syncStatus = syncStatus,
                     sectionContent = { section, hostActions ->
                         DashboardSectionCard(
                             title = section.name,
@@ -169,5 +200,6 @@ class DashboardScreenTest {
         const val EXPAND = "Expandir seção"
         const val COLLAPSE = "Recolher seção"
         const val COLLAPSED_HINT = "Seção recolhida."
+        const val OFFLINE = "Offline"
     }
 }
