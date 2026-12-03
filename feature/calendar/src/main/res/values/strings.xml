@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Agenda</string>
+    <string name="calendar_refresh">Atualizar</string>
+    <string name="calendar_refreshing">Atualizando…</string>
+    <string name="calendar_no_account">Entre com sua conta Google para ver a agenda.</string>
+    <string name="calendar_empty">Nenhum evento nesta semana.</string>
+    <string name="calendar_no_calendars">Nenhum calendário selecionado. Carregue e escolha ao menos um.</string>
+    <string name="calendar_new_event">Novo evento</string>
+    <string name="calendar_edit_event">Editar evento</string>
+    <string name="calendar_delete">Excluir</string>
+    <string name="calendar_save">Salvar</string>
+    <string name="calendar_cancel">Cancelar</string>
+    <string name="calendar_manage">Calendários</string>
+    <string name="calendar_load_calendars">Carregar calendários</string>
+    <string name="calendar_day_today">Hoje</string>
+    <string name="calendar_day_tomorrow">Amanhã</string>
+    <string name="calendar_sync_pending">Pendente</string>
+    <string name="calendar_sync_retrying">Reenviando</string>
+    <string name="calendar_sync_conflict">Conflito</string>
+    <string name="calendar_sync_failed">Falhou</string>
+    <string name="calendar_error_network">Sem conexão. Mostrando os eventos salvos.</string>
+    <string name="calendar_error_unauthorized">Acesso à agenda não autorizado.</string>
+    <string name="calendar_error_forbidden">Sem permissão para acessar esta agenda.</string>
+    <string name="calendar_error_server">O Google Agenda está indisponível no momento.</string>
+    <string name="calendar_error_unknown">Não foi possível atualizar a agenda.</string>
+    <string name="editor_summary">Título</string>
+    <string name="editor_description">Descrição</string>
+    <string name="editor_start">Início (aaaa-mm-ddThh:mm)</string>
+    <string name="editor_end">Fim (aaaa-mm-ddThh:mm)</string>
+    <string name="editor_time_zone">Fuso horário</string>
+    <string name="editor_reminder">Lembrete em minutos (opcional)</string>
+    <string name="editor_calendar">Calendário</string>
+    <string name="editor_error_summary">Informe um título.</string>
+    <string name="editor_error_date">Use o formato aaaa-mm-ddThh:mm.</string>
+    <string name="editor_error_range">O fim deve ser depois do início.</string>
+    <string name="editor_error_reminder">Informe um número de minutos válido.</string>
+    <string name="editor_error_time_zone">Fuso horário inválido.</string>
+    <string name="editor_error_save">Não foi possível salvar o evento.</string>
+</resources>
