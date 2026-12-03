@@ -13,6 +13,7 @@
     <string name="tasks_save">Salvar</string>
     <string name="tasks_saving">Salvando…</string>
     <string name="tasks_empty">Nenhuma tarefa nesta lista.</string>
+    <string name="tasks_empty_action">Criar tarefa</string>
     <string name="tasks_summary_clear">Nenhuma tarefa pendente</string>
     <plurals name="tasks_summary_pending">
         <item quantity="one">%1$d tarefa pendente</item>

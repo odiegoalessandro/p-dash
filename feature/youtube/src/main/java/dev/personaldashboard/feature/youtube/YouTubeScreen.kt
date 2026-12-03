@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -84,9 +88,9 @@ fun YouTubeScreen(
 
 @Composable
 private fun NoAccountContent() {
-    Text(
-        text = stringResource(R.string.youtube_no_account),
-        style = MaterialTheme.typography.bodyMedium,
+    EmptyState(
+        icon = Icons.Filled.AccountCircle,
+        message = stringResource(R.string.youtube_no_account),
     )
 }
 
@@ -108,14 +112,16 @@ private fun CachedContent(state: YouTubeUiState, actions: YouTubeActions) {
         ChannelFilter(state = state, onSelectChannel = actions.onSelectChannel)
     }
     if (state.isEmpty) {
-        Text(
-            text = stringResource(R.string.youtube_empty),
-            style = MaterialTheme.typography.bodyMedium,
+        EmptyState(
+            icon = Icons.Filled.PlayArrow,
+            message = stringResource(R.string.youtube_empty),
+            actionLabel = stringResource(R.string.youtube_empty_action),
+            onAction = actions.onRefresh,
         )
-        return
+    } else {
+        CacheStatus(state = state)
+        state.groups.forEach { group -> ChannelGroup(group = group) }
     }
-    CacheStatus(state = state)
-    state.groups.forEach { group -> ChannelGroup(group = group) }
 }
 
 @Composable

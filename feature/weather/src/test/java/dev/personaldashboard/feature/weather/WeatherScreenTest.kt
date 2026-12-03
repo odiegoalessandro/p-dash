@@ -1,8 +1,10 @@
 package dev.personaldashboard.feature.weather
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.weather.freshness.ForecastFreshness
@@ -33,6 +35,22 @@ class WeatherScreenTest {
         setScreen(WeatherUiState(loading = false, locations = emptyList()))
 
         composeRule.onNodeWithText(text = EMPTY).assertExists()
+    }
+
+    @Test
+    fun emptyStateShowsTheIconAndRefreshesFromTheAction() {
+        var refreshed = false
+        setScreen(
+            state = WeatherUiState(loading = false),
+            actions = WeatherActions(onRefresh = { refreshed = true }),
+        )
+
+        composeRule.onNodeWithTag(testTag = EMPTY_STATE_ICON_TAG).assertExists()
+        composeRule.onNodeWithText(text = EMPTY).assertExists()
+        composeRule.onNodeWithText(text = EMPTY_ACTION).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
     }
 
     @Test
@@ -118,6 +136,7 @@ class WeatherScreenTest {
     private companion object {
         const val LOADING = "Carregando previsão…"
         const val EMPTY = "Nenhuma previsão disponível. Toque em Atualizar."
+        const val EMPTY_ACTION = "Atualizar agora"
         const val NO_DATA = "Sem dados"
         const val STALE = "Desatualizado"
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo os dados salvos."

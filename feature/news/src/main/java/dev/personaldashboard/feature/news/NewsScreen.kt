@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -80,8 +84,16 @@ private fun NewsContent(state: NewsUiState, actions: NewsActions) {
     CategoryChips(selected = state.selectedCategory, onSelect = actions.onSelectCategory)
     Spacer(modifier = Modifier.height(height = 12.dp))
     when {
-        !state.hasEnabledSources -> Notice(text = stringResource(R.string.news_no_sources))
-        state.articles.isEmpty() -> Notice(text = stringResource(R.string.news_empty))
+        !state.hasEnabledSources -> EmptyState(
+            icon = Icons.Filled.Info,
+            message = stringResource(R.string.news_no_sources),
+        )
+        state.articles.isEmpty() -> EmptyState(
+            icon = Icons.Filled.List,
+            message = stringResource(R.string.news_empty),
+            actionLabel = stringResource(R.string.news_empty_action),
+            onAction = actions.onRefresh,
+        )
         else -> state.articles.forEach { article ->
             ArticleItem(article = article)
             Spacer(modifier = Modifier.height(height = 12.dp))

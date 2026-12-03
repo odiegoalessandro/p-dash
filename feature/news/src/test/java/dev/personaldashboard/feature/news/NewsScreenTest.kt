@@ -2,8 +2,10 @@ package dev.personaldashboard.feature.news
 
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.news.model.NewsFreshness
@@ -40,6 +42,26 @@ class NewsScreenTest {
         setScreen(NewsUiState(loading = false, hasEnabledSources = false))
 
         composeRule.onNodeWithText(text = NO_SOURCES).assertExists()
+    }
+
+    @Test
+    fun emptyStateShowsTheIconAndRefreshesFromTheAction() {
+        var refreshed = false
+        setScreen(
+            state = NewsUiState(loading = false, hasEnabledSources = true),
+            actions = NewsActions(
+                onRefresh = { refreshed = true },
+                onSelectCategory = {},
+                onToggleSource = { _, _ -> },
+            ),
+        )
+
+        composeRule.onNodeWithTag(testTag = EMPTY_STATE_ICON_TAG).assertExists()
+        composeRule.onNodeWithText(text = EMPTY).assertExists()
+        composeRule.onNodeWithText(text = EMPTY_ACTION).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
     }
 
     @Test
@@ -116,6 +138,7 @@ class NewsScreenTest {
     private companion object {
         const val LOADING = "Carregando notícias…"
         const val EMPTY = "Nenhuma notícia disponível. Toque em Atualizar."
+        const val EMPTY_ACTION = "Atualizar agora"
         const val NO_SOURCES = "Nenhuma fonte ativa nesta categoria."
         const val STALE = "Desatualizado"
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo as notícias salvas."

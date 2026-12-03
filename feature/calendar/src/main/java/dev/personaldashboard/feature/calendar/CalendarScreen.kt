@@ -2,9 +2,10 @@ package dev.personaldashboard.feature.calendar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
@@ -77,9 +79,9 @@ private fun calendarSummary(state: CalendarUiState): String {
 private fun CalendarBody(state: CalendarUiState, actions: CalendarActions) {
     Column(verticalArrangement = Arrangement.spacedBy(space = 8.dp)) {
         if (!state.hasAccount) {
-            Text(
-                text = stringResource(id = R.string.calendar_no_account),
-                style = MaterialTheme.typography.bodyMedium,
+            EmptyState(
+                icon = Icons.Filled.AccountCircle,
+                message = stringResource(id = R.string.calendar_no_account),
             )
             return@Column
         }
@@ -94,9 +96,9 @@ private fun CalendarBody(state: CalendarUiState, actions: CalendarActions) {
         }
         val visibleDays = state.days.filter { it.events.isNotEmpty() }
         if (visibleDays.isEmpty()) {
-            Text(
-                text = stringResource(id = R.string.calendar_empty),
-                style = MaterialTheme.typography.bodyMedium,
+            EmptyState(
+                icon = Icons.Filled.DateRange,
+                message = stringResource(id = R.string.calendar_empty),
             )
         } else {
             val today = LocalDate.now()
@@ -106,12 +108,10 @@ private fun CalendarBody(state: CalendarUiState, actions: CalendarActions) {
         }
         CalendarSelectionSection(state = state, actions = actions)
         if (state.selectedCalendars.isEmpty()) {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(id = R.string.calendar_no_calendars),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            EmptyState(
+                icon = Icons.Filled.DateRange,
+                message = stringResource(id = R.string.calendar_no_calendars),
+            )
         }
     }
 }
