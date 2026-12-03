@@ -3,12 +3,14 @@ package dev.personaldashboard.feature.tasks
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
+import dev.personaldashboard.core.designsystem.components.SYNC_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -117,6 +119,29 @@ class TasksScreenTest {
         )
 
         composeRule.onNodeWithText(text = TASK.title).assertExists()
+    }
+
+    @Test
+    fun pendingTasksStayCalmWithoutSyncIcons() {
+        setScreen(
+            TasksUiState(
+                loading = false,
+                accountId = "account",
+                lists = listOf(TasksListUi(id = "l1", title = "Pessoal", isDefault = true)),
+                selectedListId = "l1",
+                tasks = listOf(TASK.copy(pending = true)),
+                pendingCount = 2,
+            ),
+        )
+
+        composeRule.onNodeWithText(text = "2 alterações pendentes").assertExists()
+        composeRule.onNodeWithText(text = "Pendente").assertExists()
+        listOf("PENDING", "RETRYING", "CONFLICT", "FAILED").forEach { kind ->
+            composeRule.onAllNodesWithTag(
+                testTag = "$SYNC_STATE_ICON_TAG:$kind",
+                useUnmergedTree = true,
+            ).assertCountEquals(0)
+        }
     }
 
     private fun editorState(dueDateText: String): TasksUiState = TasksUiState(

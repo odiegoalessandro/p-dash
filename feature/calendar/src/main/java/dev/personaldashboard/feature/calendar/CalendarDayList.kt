@@ -17,6 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.calendar.CalendarSyncStatus
+import dev.personaldashboard.core.designsystem.components.SyncStateBadge
+import dev.personaldashboard.core.designsystem.components.SyncStateKind
 import dev.personaldashboard.core.model.CalendarEvent
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -63,10 +65,9 @@ private fun CalendarEventRow(item: CalendarEventItem, onEdit: (CalendarEvent) ->
             )
         }
         item.syncStatus?.let { status ->
-            Text(
-                text = syncLabel(status),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary,
+            SyncStateBadge(
+                kind = status.toSyncStateKind(),
+                label = syncLabel(status),
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
@@ -81,6 +82,13 @@ private fun dayTitle(date: LocalDate, today: LocalDate): String = when {
         val locale = LocalLocale.current.platformLocale
         date.format(remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM", locale) })
     }
+}
+
+private fun CalendarSyncStatus.toSyncStateKind(): SyncStateKind = when (this) {
+    CalendarSyncStatus.PENDING -> SyncStateKind.PENDING
+    CalendarSyncStatus.RETRYING -> SyncStateKind.RETRYING
+    CalendarSyncStatus.CONFLICT -> SyncStateKind.CONFLICT
+    CalendarSyncStatus.FAILED -> SyncStateKind.FAILED
 }
 
 @Composable

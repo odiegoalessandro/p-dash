@@ -12,6 +12,18 @@
         <item quantity="one">Offline · %d pendente</item>
         <item quantity="other">Offline · %d pendentes</item>
     </plurals>
+    <plurals name="dashboard_sync_retry">
+        <item quantity="one">%d nova tentativa</item>
+        <item quantity="other">%d novas tentativas</item>
+    </plurals>
+    <plurals name="dashboard_sync_conflict">
+        <item quantity="one">%d conflito</item>
+        <item quantity="other">%d conflitos</item>
+    </plurals>
+    <plurals name="dashboard_sync_failed">
+        <item quantity="one">%d falha</item>
+        <item quantity="other">%d falhas</item>
+    </plurals>
     <string name="section_weather">Clima</string>
     <string name="section_news">Notícias</string>
     <string name="section_youtube">YouTube</string>

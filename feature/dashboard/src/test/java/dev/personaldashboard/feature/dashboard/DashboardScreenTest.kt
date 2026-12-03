@@ -9,13 +9,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.common.preferences.DashboardSection
 import dev.personaldashboard.core.common.preferences.UiPreferences
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SYNC_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -151,6 +154,55 @@ class DashboardScreenTest {
         setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 1, isOnline = false))
 
         composeRule.onNodeWithText(text = "Offline · 1 pendente").assertExists()
+    }
+
+    @Test
+    fun pendingChipStaysCalmWithoutAnIcon() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(pendingCount = 2))
+
+        composeRule.onNodeWithText(text = "2 pendentes").assertExists()
+        listOf("PENDING", "RETRYING", "CONFLICT", "FAILED").forEach { kind ->
+            composeRule.onAllNodesWithTag(
+                testTag = "$SYNC_STATE_ICON_TAG:$kind",
+                useUnmergedTree = true,
+            ).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun retryChipWarnsWithTheRefreshIcon() {
+        setDashboard(
+            preferences = UiPreferences(),
+            syncStatus = SyncStatus(pendingCount = 1, retryCount = 1),
+        )
+
+        composeRule.onNodeWithText(text = "1 nova tentativa").assertExists()
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:RETRYING",
+            useUnmergedTree = true,
+        ).assertExists()
+    }
+
+    @Test
+    fun conflictChipReadsAsAnError() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(conflictCount = 1))
+
+        composeRule.onNodeWithText(text = "1 conflito").assertExists()
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:CONFLICT",
+            useUnmergedTree = true,
+        ).assertExists()
+    }
+
+    @Test
+    fun failureChipReadsAsAnError() {
+        setDashboard(preferences = UiPreferences(), syncStatus = SyncStatus(failedCount = 2))
+
+        composeRule.onNodeWithText(text = "2 falhas").assertExists()
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:FAILED",
+            useUnmergedTree = true,
+        ).assertExists()
     }
 
     private fun setDashboard(

@@ -35,6 +35,9 @@ private const val DARK_ERROR = 0xFFFFB4AB
 private const val DARK_ON_ERROR = 0xFF690005
 private const val DARK_ERROR_CONTAINER = 0xFF93000A
 private const val DARK_ON_ERROR_CONTAINER = 0xFFFFDAD6
+internal const val DARK_WARNING = 0xFFFFC46B
+internal const val DARK_WARNING_CONTAINER = 0xFF4A3400
+internal const val DARK_ON_WARNING_CONTAINER = 0xFFFFDDB0
 
 // Light roles: same hue relationships, kept coherent with the dark theme.
 private const val LIGHT_PRIMARY = 0xFF006B5C
@@ -61,6 +64,9 @@ private const val LIGHT_ERROR = 0xFFBA1A1A
 private const val LIGHT_ON_ERROR = 0xFFFFFFFF
 private const val LIGHT_ERROR_CONTAINER = 0xFFFFDAD6
 private const val LIGHT_ON_ERROR_CONTAINER = 0xFF410002
+internal const val LIGHT_WARNING = 0xFF8A5300
+internal const val LIGHT_WARNING_CONTAINER = 0xFFFFE0B2
+internal const val LIGHT_ON_WARNING_CONTAINER = 0xFF2B1700
 
 // Gradient stops shared by the theme and the dashboard chrome.
 internal const val GRADIENT_BLUE = 0xFF5AA8FF

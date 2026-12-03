@@ -4,14 +4,18 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import dev.personaldashboard.core.calendar.CalendarSyncStatus
 import dev.personaldashboard.core.designsystem.components.SECTION_REFRESH_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
+import dev.personaldashboard.core.designsystem.components.SYNC_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
+import dev.personaldashboard.core.model.CalendarEvent
 import dev.personaldashboard.core.model.SelectedCalendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -20,6 +24,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Instant
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -94,6 +100,58 @@ class CalendarScreenTest {
 
         assertEquals("2026-03-15T09:30", changed.start)
     }
+
+    @Test
+    fun syncStatesRenderWithDistinctIcons() {
+        val day = CalendarDay(
+            date = LocalDate.of(2026, 3, 10),
+            events = listOf(
+                eventItem(status = CalendarSyncStatus.PENDING, summary = "Evento A"),
+                eventItem(status = CalendarSyncStatus.RETRYING, summary = "Evento B"),
+                eventItem(status = CalendarSyncStatus.CONFLICT, summary = "Evento C"),
+                eventItem(status = CalendarSyncStatus.FAILED, summary = "Evento D"),
+            ),
+        )
+        setScreen(connectedState().copy(days = listOf(day)))
+
+        composeRule.onNodeWithText(text = "Pendente").assertExists()
+        composeRule.onNodeWithText(text = "Reenviando").assertExists()
+        composeRule.onNodeWithText(text = "Conflito").assertExists()
+        composeRule.onNodeWithText(text = "Falhou").assertExists()
+        composeRule.onAllNodesWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:PENDING",
+            useUnmergedTree = true,
+        ).assertCountEquals(0)
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:RETRYING",
+            useUnmergedTree = true,
+        ).assertExists()
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:CONFLICT",
+            useUnmergedTree = true,
+        ).assertExists()
+        composeRule.onNodeWithTag(
+            testTag = "$SYNC_STATE_ICON_TAG:FAILED",
+            useUnmergedTree = true,
+        ).assertExists()
+    }
+
+    private fun eventItem(status: CalendarSyncStatus, summary: String): CalendarEventItem =
+        CalendarEventItem(
+            event = CalendarEvent(
+                id = summary,
+                accountId = "account",
+                calendarId = "primary",
+                summary = summary,
+                startAt = Instant.parse("2026-03-10T12:30:00Z"),
+                endAt = Instant.parse("2026-03-10T13:30:00Z"),
+                timeZone = "America/Sao_Paulo",
+                updatedAt = Instant.parse("2026-03-10T12:00:00Z"),
+            ),
+            timeLabel = "09:30",
+            calendarLabel = "Pessoal",
+            syncStatus = status,
+        )
 
     @Test
     fun endUsesADateAndTimePicker() {
