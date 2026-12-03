@@ -37,6 +37,8 @@ import dev.personaldashboard.core.designsystem.components.SectionRefreshAction
 import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
+import dev.personaldashboard.core.designsystem.components.SyncStateBadge
+import dev.personaldashboard.core.designsystem.components.SyncStateKind
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.tasks.TasksFailure
 
@@ -107,10 +109,9 @@ private fun TasksContent(state: TasksUiState, actions: TasksActions) {
 @Composable
 private fun TaskList(state: TasksUiState, actions: TasksActions) {
     if (state.pendingCount > 0) {
-        Text(
-            text = stringResource(R.string.tasks_pending, state.pendingCount),
-            color = MaterialTheme.colorScheme.tertiary,
-            style = MaterialTheme.typography.labelSmall,
+        SyncStateBadge(
+            kind = SyncStateKind.PENDING,
+            label = stringResource(R.string.tasks_pending, state.pendingCount),
         )
     }
     if (state.tasks.isEmpty()) {
@@ -156,10 +157,9 @@ private fun TaskRow(task: TaskUi, actions: TasksActions) {
                 )
             }
             if (task.pending) {
-                Text(
-                    text = stringResource(R.string.tasks_pending_item),
-                    color = MaterialTheme.colorScheme.tertiary,
-                    style = MaterialTheme.typography.labelSmall,
+                SyncStateBadge(
+                    kind = SyncStateKind.PENDING,
+                    label = stringResource(R.string.tasks_pending_item),
                 )
             }
         }
