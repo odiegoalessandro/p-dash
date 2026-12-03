@@ -26,13 +26,13 @@
     <string name="calendar_error_unknown">Não foi possível atualizar a agenda.</string>
     <string name="editor_summary">Título</string>
     <string name="editor_description">Descrição</string>
-    <string name="editor_start">Início (aaaa-mm-ddThh:mm)</string>
-    <string name="editor_end">Fim (aaaa-mm-ddThh:mm)</string>
+    <string name="editor_start">Início</string>
+    <string name="editor_end">Fim</string>
     <string name="editor_time_zone">Fuso horário</string>
     <string name="editor_reminder">Lembrete em minutos (opcional)</string>
     <string name="editor_calendar">Calendário</string>
     <string name="editor_error_summary">Informe um título.</string>
-    <string name="editor_error_date">Use o formato aaaa-mm-ddThh:mm.</string>
+    <string name="editor_error_date">Informe início e fim válidos.</string>
     <string name="editor_error_range">O fim deve ser depois do início.</string>
     <string name="editor_error_reminder">Informe um número de minutos válido.</string>
     <string name="editor_error_time_zone">Fuso horário inválido.</string>

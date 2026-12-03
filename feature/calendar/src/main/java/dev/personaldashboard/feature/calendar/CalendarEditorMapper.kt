@@ -6,7 +6,6 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
 
 /** Outcome of turning the typed form into a draft the repository accepts. */
 sealed interface CalendarEditorResult {
@@ -34,6 +33,12 @@ object CalendarEditorMapper {
 
     fun format(instant: Instant, zone: ZoneId): String =
         instant.atZone(zone).format(EDITOR_FORMATTER)
+
+    /** Wall-clock text as edited by the date and time pickers. */
+    fun parseDateTime(text: String): LocalDateTime? =
+        runCatching { LocalDateTime.parse(text.trim(), EDITOR_FORMATTER) }.getOrNull()
+
+    fun formatDateTime(dateTime: LocalDateTime): String = EDITOR_FORMATTER.format(dateTime)
 
     fun draftOf(current: CalendarEditorState): CalendarEditorResult {
         val editorZone = runCatching { ZoneId.of(current.timeZone.trim()) }.getOrNull()
@@ -66,9 +71,5 @@ object CalendarEditorMapper {
         CalendarEditorResult.Invalid(error)
 
     private fun parseLocal(text: String, zone: ZoneId): Instant? =
-        try {
-            LocalDateTime.parse(text.trim(), EDITOR_FORMATTER).atZone(zone).toInstant()
-        } catch (_: DateTimeParseException) {
-            null
-        }
+        parseDateTime(text)?.atZone(zone)?.toInstant()
 }

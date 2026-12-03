@@ -17,6 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.personaldashboard.core.designsystem.components.DateTimePickerField
+
+internal const val CALENDAR_START_FIELD_TAG = "calendar_editor_start"
+internal const val CALENDAR_END_FIELD_TAG = "calendar_editor_end"
 
 /** Create/edit dialog. All edits are expressed as a copy of the current form state. */
 @Composable
@@ -66,15 +70,21 @@ private fun EditorForm(
             labelRes = R.string.editor_description,
             onChange = { value -> onChange { it.copy(description = value) } },
         )
-        EditorField(
-            value = editor.start,
-            labelRes = R.string.editor_start,
-            onChange = { value -> onChange { it.copy(start = value) } },
+        DateTimePickerField(
+            label = stringResource(id = R.string.editor_start),
+            value = CalendarEditorMapper.parseDateTime(editor.start),
+            onValueChange = { value ->
+                onChange { it.copy(start = CalendarEditorMapper.formatDateTime(value)) }
+            },
+            tag = CALENDAR_START_FIELD_TAG,
         )
-        EditorField(
-            value = editor.end,
-            labelRes = R.string.editor_end,
-            onChange = { value -> onChange { it.copy(end = value) } },
+        DateTimePickerField(
+            label = stringResource(id = R.string.editor_end),
+            value = CalendarEditorMapper.parseDateTime(editor.end),
+            onValueChange = { value ->
+                onChange { it.copy(end = CalendarEditorMapper.formatDateTime(value)) }
+            },
+            tag = CALENDAR_END_FIELD_TAG,
         )
         EditorField(
             value = editor.timeZone,
