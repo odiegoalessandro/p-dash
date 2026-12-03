@@ -3,6 +3,9 @@ package dev.personaldashboard.feature.settings
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.personaldashboard.core.common.preferences.ThemeMode
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import org.junit.Assert.assertEquals
@@ -116,6 +120,54 @@ class SettingsScreenTest {
         composeRule.onAllNodesWithText(text = NOTIFICATIONS).assertCountEquals(1)
     }
 
+    @Test
+    fun collapsedGroupsShowIconAndSummary() {
+        setScreen()
+
+        composeRule.onNodeWithText(text = ACCOUNT_SUMMARY).assertIsDisplayed()
+        composeRule.onNodeWithText(text = INTEGRATIONS_SUMMARY).assertIsDisplayed()
+        composeRule.onNodeWithText(text = APPEARANCE_SUMMARY_DARK).assertIsDisplayed()
+        composeRule.onNodeWithText(text = NOTIFICATIONS_SUMMARY_OFF).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun appearanceSummaryReflectsSelectedTheme() {
+        setScreen(state = SettingsUiState(themeMode = ThemeMode.LIGHT))
+
+        composeRule.onNodeWithText(text = APPEARANCE_SUMMARY_LIGHT).assertIsDisplayed()
+        composeRule.onNodeWithText(text = APPEARANCE_SUMMARY_DARK).assertDoesNotExist()
+    }
+
+    @Test
+    fun notificationsSummaryReflectsState() {
+        setScreen(state = SettingsUiState(notificationsEnabled = true))
+
+        composeRule.onNodeWithText(text = NOTIFICATIONS_SUMMARY_ENABLED).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun expandingHidesTheSummaryAndRevealsTheBody() {
+        setScreen()
+
+        composeRule.onNodeWithText(text = ACCOUNT).performClick()
+
+        composeRule.onNodeWithText(text = ACCOUNT_STUB).assertIsDisplayed()
+        composeRule.onNodeWithText(text = ACCOUNT_SUMMARY).assertDoesNotExist()
+    }
+
+    @Test
+    fun toggleExposesStateDescription() {
+        setScreen()
+
+        composeRule.onNodeWithText(text = ACCOUNT)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, STATE_COLLAPSED))
+
+        composeRule.onNodeWithText(text = ACCOUNT).performClick()
+
+        composeRule.onNodeWithText(text = ACCOUNT)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, STATE_EXPANDED))
+    }
+
     private fun setScreen(
         state: SettingsUiState = SettingsUiState(),
         actions: SettingsActions = noopActions(),
@@ -157,5 +209,13 @@ class SettingsScreenTest {
         const val COLLAPSE_GROUP = "Recolher grupo"
         const val LIGHT_THEME = "Claro"
         const val CLOSE = "Fechar"
+        const val ACCOUNT_SUMMARY = "Conta Google e sessão"
+        const val INTEGRATIONS_SUMMARY = "Clima, notícias, tarefas e agenda"
+        const val APPEARANCE_SUMMARY_DARK = "Tema: Escuro"
+        const val APPEARANCE_SUMMARY_LIGHT = "Tema: Claro"
+        const val NOTIFICATIONS_SUMMARY_OFF = "Desativadas"
+        const val NOTIFICATIONS_SUMMARY_ENABLED = "Habilitadas"
+        const val STATE_COLLAPSED = "Recolhida"
+        const val STATE_EXPANDED = "Expandida"
     }
 }
