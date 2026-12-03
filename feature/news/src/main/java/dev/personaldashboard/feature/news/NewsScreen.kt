@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
@@ -93,7 +94,9 @@ private fun NewsContent(state: NewsUiState, actions: NewsActions) {
         )
     }
     state.freshness?.let { freshness -> FreshnessBadge(freshness = freshness) }
-    state.failure?.let { failure -> FailureNotice(failure = failure) }
+    state.failure?.let { failure ->
+        ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
+    }
     if (state.visibleSources.isNotEmpty()) {
         Spacer(modifier = Modifier.height(height = 12.dp))
         SourceSettings(sources = state.visibleSources, onToggle = actions.onToggleSource)

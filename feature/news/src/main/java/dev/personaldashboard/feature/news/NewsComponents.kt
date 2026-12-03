@@ -26,16 +26,8 @@ internal fun FreshnessBadge(freshness: NewsFreshness) {
     Text(text = stringResource(label), color = color, style = MaterialTheme.typography.labelSmall)
 }
 
-@Composable
-internal fun FailureNotice(failure: NewsUiFailure) {
-    val message = when (failure) {
-        NewsUiFailure.OFFLINE -> R.string.news_refresh_offline
-        NewsUiFailure.RATE_LIMITED -> R.string.news_refresh_rate_limited
-        NewsUiFailure.REFRESH_FAILED -> R.string.news_refresh_failed
-    }
-    Text(
-        text = stringResource(message),
-        color = MaterialTheme.colorScheme.error,
-        style = MaterialTheme.typography.bodySmall,
-    )
+internal fun NewsUiFailure.messageRes(): Int = when (this) {
+    NewsUiFailure.OFFLINE -> R.string.news_refresh_offline
+    NewsUiFailure.RATE_LIMITED -> R.string.news_refresh_rate_limited
+    NewsUiFailure.REFRESH_FAILED -> R.string.news_refresh_failed
 }

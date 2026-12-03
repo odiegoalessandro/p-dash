@@ -5,4 +5,5 @@
     <string name="section_host_collapsed">Seção recolhida.</string>
     <string name="section_host_state_expanded">Expandida</string>
     <string name="section_host_state_collapsed">Recolhida</string>
+    <string name="error_banner_retry">Tentar novamente</string>
 </resources>
