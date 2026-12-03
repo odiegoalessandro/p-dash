@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tasks_title">Tarefas</string>
+    <string name="tasks_refresh">Atualizar</string>
+    <string name="tasks_refreshing">Atualizando…</string>
+    <string name="tasks_loading">Carregando tarefas…</string>
+    <string name="tasks_lists">Listas</string>
+    <string name="tasks_new">Nova tarefa</string>
+    <string name="tasks_edit">Editar tarefa</string>
+    <string name="tasks_delete">Excluir tarefa</string>
+    <string name="tasks_close">Fechar</string>
+    <string name="tasks_cancel">Cancelar</string>
+    <string name="tasks_save">Salvar</string>
+    <string name="tasks_saving">Salvando…</string>
+    <string name="tasks_empty">Nenhuma tarefa nesta lista.</string>
+    <string name="tasks_no_lists">Nenhuma lista selecionada. Toque em Listas para escolher.</string>
+    <string name="tasks_no_account">Conecte sua conta Google para ver as tarefas.</string>
+    <string name="tasks_due">Vence em %1$s</string>
+    <string name="tasks_pending">%1$d alterações pendentes</string>
+    <string name="tasks_pending_item">Pendente</string>
+    <string name="tasks_field_title">Título</string>
+    <string name="tasks_field_notes">Notas</string>
+    <string name="tasks_field_due">Vencimento (AAAA-MM-DD)</string>
+    <string name="tasks_invalid_due">Use o formato AAAA-MM-DD.</string>
+    <string name="tasks_pick_lists">Selecionar listas</string>
+    <string name="tasks_no_available_lists">Nenhuma lista disponível na conta.</string>
+    <string name="tasks_set_default">Padrão</string>
+    <string name="tasks_default_badge">Padrão</string>
+    <string name="tasks_default_suffix">%1$s · padrão</string>
+    <string name="tasks_failure_unauthorized">Sessão expirada. Autorize a conta novamente.</string>
+    <string name="tasks_failure_quota">Cota diária do Google esgotada. Tente novamente amanhã.</string>
+    <string name="tasks_failure_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
+    <string name="tasks_failure_forbidden">Acesso negado às tarefas desta conta.</string>
+    <string name="tasks_failure_not_found">A lista ou tarefa não existe mais.</string>
+    <string name="tasks_failure_server">Erro no servidor do Google. Tente novamente.</string>
+    <string name="tasks_failure_offline">Sem conexão. Exibindo as tarefas salvas.</string>
+    <string name="tasks_failure_malformed">Resposta inesperada do Google. Exibindo as tarefas salvas.</string>
+    <string name="tasks_failure_unexpected">Não foi possível atualizar. Exibindo as tarefas salvas.</string>
+</resources>
