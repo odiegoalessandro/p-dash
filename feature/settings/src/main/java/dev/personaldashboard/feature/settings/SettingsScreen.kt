@@ -1,5 +1,6 @@
 package dev.personaldashboard.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,6 +20,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,18 +35,24 @@ import dev.personaldashboard.core.designsystem.components.SectionCard
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 
 /**
- * Settings panel: appearance and dashboard layout are owned here; the remaining
- * integration sections are supplied by [sections] so each keeps its own state
- * and view model.
+ * Settings panel grouped into four collapsible categories (D9): Account,
+ * Integrations, Appearance and Notifications. Every group starts collapsed so
+ * the panel opens as four clear rows instead of a long scroll; the integration
+ * bodies arrive through [sections] so each keeps its own state and view model.
+ * Appearance is owned here: theme choice and dashboard section ordering.
  */
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
     actions: SettingsActions,
     onClose: () -> Unit,
+    sections: SettingsSections,
     modifier: Modifier = Modifier,
-    sections: @Composable ColumnScope.() -> Unit,
 ) {
+    var accountExpanded by rememberSaveable { mutableStateOf(false) }
+    var integrationsExpanded by rememberSaveable { mutableStateOf(false) }
+    var appearanceExpanded by rememberSaveable { mutableStateOf(false) }
+    var notificationsExpanded by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -58,9 +69,63 @@ fun SettingsScreen(
                 Text(text = stringResource(R.string.settings_close))
             }
         }
-        AppearanceSection(state = state, actions = actions)
-        SectionsOrderSection(state = state, actions = actions)
-        sections()
+        SettingsGroup(
+            title = stringResource(R.string.settings_group_account),
+            expanded = accountExpanded,
+            onToggle = { accountExpanded = !accountExpanded },
+            content = sections.account,
+        )
+        SettingsGroup(
+            title = stringResource(R.string.settings_group_integrations),
+            expanded = integrationsExpanded,
+            onToggle = { integrationsExpanded = !integrationsExpanded },
+            content = sections.integrations,
+        )
+        SettingsGroup(
+            title = stringResource(R.string.settings_appearance_title),
+            expanded = appearanceExpanded,
+            onToggle = { appearanceExpanded = !appearanceExpanded },
+        ) {
+            AppearanceSection(state = state, actions = actions)
+            SectionsOrderSection(state = state, actions = actions)
+        }
+        SettingsGroup(
+            title = stringResource(R.string.settings_notifications_title),
+            expanded = notificationsExpanded,
+            onToggle = { notificationsExpanded = !notificationsExpanded },
+            content = sections.notifications,
+        )
+    }
+}
+
+@Composable
+private fun SettingsGroup(
+    title: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(weight = 1f),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Icon(
+            imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+            contentDescription = stringResource(
+                if (expanded) R.string.settings_group_collapse else R.string.settings_group_expand,
+            ),
+        )
+    }
+    if (expanded) {
+        Column(verticalArrangement = Arrangement.spacedBy(space = 12.dp), content = content)
     }
 }
 
@@ -158,7 +223,7 @@ internal fun SettingsScreenPreview() {
                 onMoveSectionDown = {},
             ),
             onClose = {},
-            sections = {},
+            sections = SettingsSections(),
         )
     }
 }

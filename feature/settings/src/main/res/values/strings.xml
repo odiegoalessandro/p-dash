@@ -6,6 +6,11 @@
     <string name="settings_failure">Não foi possível carregar. Tente novamente.</string>
     <string name="settings_retry">Tentar novamente</string>
 
+    <string name="settings_group_account">Conta</string>
+    <string name="settings_group_integrations">Integrações</string>
+    <string name="settings_group_expand">Expandir grupo</string>
+    <string name="settings_group_collapse">Recolher grupo</string>
+
     <string name="settings_appearance_title">Aparência</string>
     <string name="settings_theme_label">Tema</string>
     <string name="settings_theme_dark">Escuro</string>
