@@ -42,6 +42,18 @@ jobs:
         with:
           validate-wrappers: true
 
+      # Google OAuth identifies an Android app by package name + signing SHA-1,
+      # so the published APK must keep the same debug certificate across runs.
+      # The runner is ephemeral and would otherwise generate a new keystore every
+      # build; caching it keeps the SHA-1 stable (register it once in the Cloud
+      # Console). If this cache is evicted after 7 days without an APK build, the
+      # next build signs with a fresh key and its SHA-1 must be re-registered.
+      - name: Restore the debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: pdash-debug-keystore-v1
+
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --console=plain
 

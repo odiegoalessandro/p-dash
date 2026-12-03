@@ -52,6 +52,14 @@ distribution; personal use with test users does not.
 4. No client ID needs to be copied into the app; Play Services resolves it from
    the package + signature.
 
+Local debug builds use the developer's `~/.android/debug.keystore`, so its SHA-1
+(quoted in section 5) is the one to register for an APK built locally. The APK
+published by the `APK` workflow runs on an ephemeral CI runner and caches its
+`~/.android/debug.keystore`, so it keeps one stable certificate across builds;
+register that SHA-1 as a **separate** Android client to sign in on a phone using
+the downloaded APK. If the cache expires, the next build uses a new key and its
+SHA-1 must be re-registered.
+
 ## 4. Validate on a device with Play Services
 
 1. Install the debug app on a device/emulator image with Google Play Services and
