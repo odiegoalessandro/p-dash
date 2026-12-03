@@ -52,6 +52,11 @@
 
     <string name="settings_news_title">Fontes de notícias</string>
     <string name="settings_news_empty">Nenhuma fonte configurada.</string>
+    <string name="settings_news_category_label">Categoria exibida no painel</string>
+    <string name="settings_news_category_technology">Tecnologia</string>
+    <string name="settings_news_category_economy">Economia</string>
+    <string name="settings_news_category_brazil">Brasil</string>
+    <string name="settings_news_category_world">Mundo</string>
 
     <string name="settings_google_title">Conta Google</string>
     <string name="settings_google_signed_out">Nenhuma conta Google conectada.</string>
