@@ -12,7 +12,6 @@
     </plurals>
     <string name="youtube_no_account">Conecte sua conta Google em Ajustes e autorize o YouTube para ver os vídeos.</string>
     <string name="youtube_filter_all">Todos</string>
-    <string name="youtube_updated_at">Atualizado em %1$s</string>
     <string name="youtube_freshness_fresh">Atualizado</string>
     <string name="youtube_freshness_stale">Desatualizado</string>
     <string name="youtube_freshness_expired">Expirado</string>

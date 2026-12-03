@@ -19,6 +19,7 @@ import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.components.SectionSummary
+import dev.personaldashboard.core.designsystem.components.SectionTitle
 import java.time.LocalDate
 
 /**
@@ -34,7 +35,10 @@ fun CalendarScreen(
     hostActions: SectionHostActions? = null,
 ) {
     DashboardSectionCard(
-        title = stringResource(id = R.string.calendar_title),
+        title = SectionTitle(
+            text = stringResource(id = R.string.calendar_title),
+            icon = Icons.Filled.DateRange,
+        ),
         modifier = modifier.fillMaxWidth(),
         hostActions = hostActions,
         extras = SectionExtras(

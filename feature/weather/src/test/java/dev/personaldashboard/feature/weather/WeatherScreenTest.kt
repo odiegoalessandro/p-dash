@@ -1,10 +1,15 @@
 package dev.personaldashboard.feature.weather
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
+import dev.personaldashboard.core.designsystem.components.FRESHNESS_SIGNAL_TAG
+import dev.personaldashboard.core.designsystem.components.SECTION_TITLE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.weather.freshness.ForecastFreshness
@@ -54,7 +59,7 @@ class WeatherScreenTest {
     }
 
     @Test
-    fun rendersACachedForecastWithStaleFreshness() {
+    fun rendersACachedForecastWithASingleFreshnessSignal() {
         setScreen(
             WeatherUiState(
                 loading = false,
@@ -66,8 +71,10 @@ class WeatherScreenTest {
         composeRule.onNodeWithText(text = "24 °C").assertExists()
         composeRule.onNodeWithText(text = "Parcialmente nublado").assertExists()
         composeRule.onNodeWithText(text = "Mín. 18 °C · Máx. 29 °C").assertExists()
-        composeRule.onNodeWithText(text = "Atualizado às 11:30").assertExists()
-        composeRule.onNodeWithText(text = STALE).assertExists()
+        composeRule.onNodeWithText(text = "Desatualizado · 11:30").assertExists()
+        composeRule.onAllNodesWithTag(testTag = FRESHNESS_SIGNAL_TAG).assertCountEquals(1)
+        composeRule.onAllNodesWithText(text = "Atualizado às 11:30").assertCountEquals(0)
+        composeRule.onNodeWithTag(testTag = SECTION_TITLE_ICON_TAG).assertExists()
     }
 
     @Test
@@ -94,6 +101,7 @@ class WeatherScreenTest {
 
         composeRule.onNodeWithText(text = "24 °C").assertExists()
         composeRule.onNodeWithText(text = OFFLINE_NOTICE).assertExists()
+        composeRule.onAllNodesWithTag(testTag = FRESHNESS_SIGNAL_TAG).assertCountEquals(0)
     }
 
     @Test
@@ -138,7 +146,6 @@ class WeatherScreenTest {
         const val EMPTY = "Nenhuma previsão disponível. Toque em Atualizar."
         const val EMPTY_ACTION = "Atualizar agora"
         const val NO_DATA = "Sem dados"
-        const val STALE = "Desatualizado"
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo os dados salvos."
         const val REFRESH = "Atualizar"
 

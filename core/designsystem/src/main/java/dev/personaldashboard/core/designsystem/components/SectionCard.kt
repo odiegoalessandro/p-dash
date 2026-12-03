@@ -10,15 +10,31 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+
+/** Test hook for a section title's leading icon. */
+const val SECTION_TITLE_ICON_TAG: String = "section_title_icon"
+
+/**
+ * A section heading: the display [text] plus an optional leading [icon] that
+ * makes each dashboard card recognizable at a glance.
+ */
+data class SectionTitle(
+    val text: String,
+    val icon: ImageVector? = null,
+)
 
 /**
  * Standard dashboard section container: a Material 3 card with an optional
@@ -37,6 +53,44 @@ fun SectionCard(
     headerActions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    SectionCardBody(
+        title = title?.let { text -> SectionTitle(text = text) },
+        modifier = modifier,
+        titleActions = titleActions,
+        headerActions = headerActions,
+        content = content,
+    )
+}
+
+/**
+ * [SectionCard] overload that renders a leading [SectionTitle.icon] before the
+ * title text, so dashboard sections can carry an identifying icon.
+ */
+@Composable
+fun SectionCard(
+    title: SectionTitle,
+    modifier: Modifier = Modifier,
+    titleActions: @Composable RowScope.() -> Unit = {},
+    headerActions: @Composable RowScope.() -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SectionCardBody(
+        title = title,
+        modifier = modifier,
+        titleActions = titleActions,
+        headerActions = headerActions,
+        content = content,
+    )
+}
+
+@Composable
+private fun SectionCardBody(
+    title: SectionTitle?,
+    modifier: Modifier,
+    titleActions: @Composable RowScope.() -> Unit,
+    headerActions: @Composable RowScope.() -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -50,8 +104,19 @@ fun SectionCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    title.icon?.let { icon ->
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(size = 20.dp)
+                                .testTag(tag = SECTION_TITLE_ICON_TAG),
+                        )
+                    }
                     Text(
-                        text = title,
+                        text = title.text,
                         modifier = Modifier.weight(weight = 1f),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
