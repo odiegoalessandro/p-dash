@@ -1,0 +1,125 @@
+package dev.personaldashboard.feature.weather
+
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import dev.personaldashboard.core.designsystem.theme.PDashTheme
+import dev.personaldashboard.core.weather.freshness.ForecastFreshness
+import dev.personaldashboard.core.weather.repository.WeatherFailure
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class WeatherScreenTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun showsTheLoadingStateBeforeTheFirstCacheRead() {
+        setScreen(WeatherUiState(loading = true))
+
+        composeRule.onNodeWithText(text = LOADING).assertExists()
+    }
+
+    @Test
+    fun showsTheEmptyNoticeWithoutLocations() {
+        setScreen(WeatherUiState(loading = false, locations = emptyList()))
+
+        composeRule.onNodeWithText(text = EMPTY).assertExists()
+    }
+
+    @Test
+    fun rendersACachedForecastWithStaleFreshness() {
+        setScreen(
+            WeatherUiState(
+                loading = false,
+                locations = listOf(SOROCABA),
+            ),
+        )
+
+        composeRule.onNodeWithText(text = "Sorocaba").assertExists()
+        composeRule.onNodeWithText(text = "24 °C").assertExists()
+        composeRule.onNodeWithText(text = "Parcialmente nublado").assertExists()
+        composeRule.onNodeWithText(text = "Mín. 18 °C · Máx. 29 °C").assertExists()
+        composeRule.onNodeWithText(text = "Atualizado às 11:30").assertExists()
+        composeRule.onNodeWithText(text = STALE).assertExists()
+    }
+
+    @Test
+    fun showsNoDataForALocationWithoutACacheEntry() {
+        setScreen(
+            WeatherUiState(
+                loading = false,
+                locations = listOf(WeatherLocationUi(id = "santo_amaro", name = "Santo Amaro", hasData = false)),
+            ),
+        )
+
+        composeRule.onNodeWithText(text = NO_DATA).assertExists()
+    }
+
+    @Test
+    fun keepsTheCachedForecastWhenTheRefreshFailsOffline() {
+        setScreen(
+            WeatherUiState(
+                loading = false,
+                locations = listOf(SOROCABA),
+                failure = WeatherFailure.NETWORK_UNAVAILABLE,
+            ),
+        )
+
+        composeRule.onNodeWithText(text = "24 °C").assertExists()
+        composeRule.onNodeWithText(text = OFFLINE_NOTICE).assertExists()
+    }
+
+    @Test
+    fun refreshInvokesTheAction() {
+        var refreshed = false
+        setScreen(
+            state = WeatherUiState(loading = false),
+            actions = WeatherActions(onRefresh = { refreshed = true }),
+        )
+
+        composeRule.onNodeWithText(text = REFRESH).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(refreshed)
+    }
+
+    private fun setScreen(
+        state: WeatherUiState,
+        actions: WeatherActions = WeatherActions(onRefresh = {}),
+    ) {
+        composeRule.setContent {
+            PDashTheme {
+                WeatherScreen(state = state, actions = actions)
+            }
+        }
+    }
+
+    private companion object {
+        const val LOADING = "Carregando previsão…"
+        const val EMPTY = "Nenhuma previsão disponível. Toque em Atualizar."
+        const val NO_DATA = "Sem dados"
+        const val STALE = "Desatualizado"
+        const val OFFLINE_NOTICE = "Sem conexão. Exibindo os dados salvos."
+        const val REFRESH = "Atualizar"
+
+        val SOROCABA = WeatherLocationUi(
+            id = "sorocaba",
+            name = "Sorocaba",
+            hasData = true,
+            temperatureC = 24.0,
+            condition = "Parcialmente nublado",
+            minC = 18.0,
+            maxC = 29.0,
+            updatedAtLabel = "11:30",
+            freshness = ForecastFreshness.STALE,
+        )
+    }
+}

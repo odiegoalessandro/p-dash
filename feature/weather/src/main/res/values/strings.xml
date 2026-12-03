@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="weather_title">Clima</string>
+    <string name="weather_refresh">Atualizar</string>
+    <string name="weather_refreshing">Atualizando…</string>
+    <string name="weather_loading">Carregando previsão…</string>
+    <string name="weather_empty">Nenhuma previsão disponível. Toque em Atualizar.</string>
+    <string name="weather_no_data">Sem dados</string>
+    <string name="weather_value_unknown">—</string>
+    <string name="weather_updated_at">Atualizado às %1$s</string>
+    <string name="weather_temperature">%1$s °C</string>
+    <string name="weather_min_max">Mín. %1$s °C · Máx. %2$s °C</string>
+    <string name="weather_freshness_fresh">Atualizado</string>
+    <string name="weather_freshness_stale">Desatualizado</string>
+    <string name="weather_freshness_expired">Expirado</string>
+    <string name="weather_refresh_failed">Não foi possível atualizar. Exibindo os dados salvos.</string>
+    <string name="weather_refresh_failed_offline">Sem conexão. Exibindo os dados salvos.</string>
+    <string name="weather_refresh_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
+    <string name="weather_attribution">Dados por Open-Meteo.com</string>
+    <string name="weather_attribution_license">Licença CC BY 4.0</string>
+</resources>
