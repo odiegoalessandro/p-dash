@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_close">Fechar</string>
+    <string name="settings_loading">Carregando…</string>
+    <string name="settings_failure">Não foi possível carregar. Tente novamente.</string>
+    <string name="settings_retry">Tentar novamente</string>
+
+    <string name="settings_appearance_title">Aparência</string>
+    <string name="settings_theme_label">Tema</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_system">Sistema</string>
+
+    <string name="settings_sections_title">Seções do painel</string>
+    <string name="settings_section_weather">Clima</string>
+    <string name="settings_section_news">Notícias</string>
+    <string name="settings_section_youtube">YouTube</string>
+    <string name="settings_section_tasks">Tarefas</string>
+    <string name="settings_section_calendar">Agenda</string>
+    <string name="settings_section_expand">Seção expandida</string>
+    <string name="settings_section_collapse">Seção recolhida</string>
+    <string name="settings_move_up">Mover seção para cima</string>
+    <string name="settings_move_down">Mover seção para baixo</string>
+
+    <string name="settings_notifications_title">Notificações</string>
+    <string name="settings_notifications_description">Alertas de clima e lembretes usam notificações do sistema.</string>
+    <string name="settings_notifications_enabled">Notificações habilitadas.</string>
+    <string name="settings_notifications_blocked">As notificações estão bloqueadas nas configurações do sistema.</string>
+    <string name="settings_notifications_request">Permitir notificações</string>
+    <string name="settings_notifications_open_settings">Abrir configurações de notificação</string>
+
+    <string name="settings_weather_title">Clima e alertas</string>
+    <string name="settings_weather_rain_threshold">Probabilidade de chuva (%)</string>
+    <string name="settings_weather_rain_window">Janela de chuva (horas)</string>
+    <string name="settings_weather_temp_low">Temperatura mínima (°C)</string>
+    <string name="settings_weather_temp_high">Temperatura máxima (°C)</string>
+
+    <string name="settings_news_title">Fontes de notícias</string>
+    <string name="settings_news_empty">Nenhuma fonte configurada.</string>
+
+    <string name="settings_google_title">Conta Google</string>
+    <string name="settings_google_signed_out">Nenhuma conta Google conectada.</string>
+    <string name="settings_google_sign_in">Conectar conta Google</string>
+    <string name="settings_google_sign_out">Desconectar</string>
+    <string name="settings_google_signed_in">Conectado como %1$s</string>
+    <string name="settings_google_authorize_tasks">Autorizar Tarefas</string>
+    <string name="settings_google_authorize_calendar">Autorizar Agenda</string>
+    <string name="settings_google_authorize_youtube">Autorizar YouTube</string>
+    <string name="settings_google_consent_required">Conclua a autorização no Google.</string>
+    <string name="settings_google_continue">Continuar</string>
+    <string name="settings_google_failure_denied">Autorização recusada.</string>
+    <string name="settings_google_failure_error">Não foi possível autorizar. Tente novamente.</string>
+    <string name="settings_google_failure_identity">A conta não retornou uma identidade válida.</string>
+
+    <string name="settings_tasks_title">Listas de tarefas</string>
+    <string name="settings_tasks_load">Carregar listas</string>
+    <string name="settings_tasks_no_account">Conecte uma conta Google primeiro.</string>
+    <string name="settings_tasks_empty">Nenhuma lista encontrada.</string>
+    <string name="settings_tasks_default">Padrão</string>
+    <string name="settings_tasks_make_default">Definir como padrão</string>
+    <string name="settings_remove">Remover</string>
+
+    <string name="settings_calendars_title">Agendas</string>
+    <string name="settings_calendars_load">Carregar agendas</string>
+    <string name="settings_calendars_no_account">Conecte uma conta Google primeiro.</string>
+    <string name="settings_calendars_empty">Nenhuma agenda encontrada.</string>
+
+    <string name="settings_refresh_title">Atualização manual</string>
+    <string name="settings_refresh_weather">Atualizar clima</string>
+    <string name="settings_refresh_news">Atualizar notícias</string>
+    <string name="settings_refresh_tasks">Atualizar tarefas</string>
+    <string name="settings_refresh_calendar">Atualizar agenda</string>
+    <string name="settings_refresh_youtube">Atualizar YouTube</string>
+    <string name="settings_refresh_all">Atualizar tudo</string>
+    <string name="settings_refresh_google_requires_account">Conecte uma conta Google para atualizar tarefas, agenda e YouTube.</string>
+</resources>
