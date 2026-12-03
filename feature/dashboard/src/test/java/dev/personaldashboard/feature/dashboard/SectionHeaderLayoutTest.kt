@@ -41,11 +41,7 @@ class SectionHeaderLayoutTest {
                         title = TITLE,
                         hostActions = SectionHostActions(
                             expanded = true,
-                            canMoveUp = true,
-                            canMoveDown = true,
                             onToggleExpanded = {},
-                            onMoveUp = {},
-                            onMoveDown = {},
                         ),
                         headerActions = {
                             TextButton(onClick = {}) { Text(text = "Listas") }

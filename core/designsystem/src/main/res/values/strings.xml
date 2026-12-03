@@ -2,7 +2,5 @@
 <resources>
     <string name="section_host_expand">Expandir seção</string>
     <string name="section_host_collapse">Recolher seção</string>
-    <string name="section_host_move_up">Mover seção para cima</string>
-    <string name="section_host_move_down">Mover seção para baixo</string>
     <string name="section_host_collapsed">Seção recolhida.</string>
 </resources>
