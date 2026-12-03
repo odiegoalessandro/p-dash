@@ -9,10 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSummary
 import java.time.LocalDate
 
 /**
@@ -31,24 +34,41 @@ fun CalendarScreen(
         title = stringResource(id = R.string.calendar_title),
         modifier = modifier.fillMaxWidth(),
         hostActions = hostActions,
-        headerActions = {
-            TextButton(onClick = actions.onRefresh, enabled = !state.isRefreshing) {
-                Text(
-                    text = stringResource(
-                        id = if (state.isRefreshing) {
-                            R.string.calendar_refreshing
-                        } else {
-                            R.string.calendar_refresh
-                        },
-                    ),
-                )
-            }
-        },
+        extras = SectionExtras(
+            summary = { SectionSummary(text = calendarSummary(state = state)) },
+            headerActions = {
+                TextButton(onClick = actions.onRefresh, enabled = !state.isRefreshing) {
+                    Text(
+                        text = stringResource(
+                            id = if (state.isRefreshing) {
+                                R.string.calendar_refreshing
+                            } else {
+                                R.string.calendar_refresh
+                            },
+                        ),
+                    )
+                }
+            },
+        ),
     ) {
         CalendarBody(state = state, actions = actions)
     }
     state.editor?.let { editor ->
         CalendarEditorDialog(editor = editor, actions = editorActions)
+    }
+}
+
+@Composable
+private fun calendarSummary(state: CalendarUiState): String {
+    val eventCount = state.days.sumOf { day -> day.events.size }
+    return when {
+        !state.hasAccount -> stringResource(id = R.string.calendar_no_account)
+        eventCount == 0 -> stringResource(id = R.string.calendar_empty)
+        else -> pluralStringResource(
+            id = R.plurals.calendar_summary_events,
+            count = eventCount,
+            eventCount,
+        )
     }
 }
 

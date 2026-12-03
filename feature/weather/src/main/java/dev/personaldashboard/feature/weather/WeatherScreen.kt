@@ -17,7 +17,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.personaldashboard.core.designsystem.components.DashboardSectionCard
+import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.weather.freshness.ForecastFreshness
 import dev.personaldashboard.core.weather.repository.WeatherFailure
@@ -42,15 +44,22 @@ fun WeatherScreen(
         title = stringResource(R.string.weather_title),
         modifier = modifier,
         hostActions = hostActions,
-        headerActions = {
-            TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
-                Text(
-                    text = stringResource(
-                        if (state.refreshing) R.string.weather_refreshing else R.string.weather_refresh,
-                    ),
-                )
-            }
-        },
+        extras = SectionExtras(
+            summary = { SectionSummary(text = weatherSummary(state = state)) },
+            headerActions = {
+                TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
+                    Text(
+                        text = stringResource(
+                            if (state.refreshing) {
+                                R.string.weather_refreshing
+                            } else {
+                                R.string.weather_refresh
+                            },
+                        ),
+                    )
+                }
+            },
+        ),
     ) {
         if (state.loading) {
             LoadingContent()
@@ -67,6 +76,20 @@ fun WeatherScreen(
         }
         state.failure?.let { failure -> FailureNotice(failure = failure) }
         Attribution()
+    }
+}
+
+@Composable
+private fun weatherSummary(state: WeatherUiState): String {
+    val location = state.locations.firstOrNull { it.hasData }
+    val temperature = location?.let { formatTemperature(it.temperatureC) }
+        ?: stringResource(R.string.weather_value_unknown)
+    return when {
+        state.loading -> stringResource(R.string.weather_loading)
+        location == null -> stringResource(
+            if (state.locations.isEmpty()) R.string.weather_empty else R.string.weather_no_data,
+        )
+        else -> stringResource(R.string.weather_summary, location.name, temperature)
     }
 }
 

@@ -5,6 +5,7 @@
     <string name="weather_refreshing">Atualizando…</string>
     <string name="weather_loading">Carregando previsão…</string>
     <string name="weather_empty">Nenhuma previsão disponível. Toque em Atualizar.</string>
+    <string name="weather_summary">%1$s · %2$s °C</string>
     <string name="weather_no_data">Sem dados</string>
     <string name="weather_value_unknown">—</string>
     <string name="weather_updated_at">Atualizado às %1$s</string>

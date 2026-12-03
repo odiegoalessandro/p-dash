@@ -5,12 +5,16 @@ import org.junit.Test
 
 class UiPreferencesMappersTest {
     @Test
-    fun defaultsUseDeclarationOrderAndExpandEverything() {
+    fun defaultsUseDeclarationOrderAndTheCuratedExpansion() {
         val defaults = UiPreferences()
 
         assertEquals(ThemeMode.DARK, defaults.themeMode)
         assertEquals(DashboardSection.entries.toList(), defaults.sectionOrder)
-        assertEquals(DashboardSection.entries.toSet(), defaults.expandedSections)
+        assertEquals(curatedExpandedSections(), defaults.expandedSections)
+        assertEquals(
+            setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR),
+            defaults.expandedSections,
+        )
     }
 
     @Test
@@ -81,8 +85,11 @@ class UiPreferencesMappersTest {
     }
 
     @Test
-    fun absentExpansionMeansEverySectionIsExpanded() {
-        assertEquals(DashboardSection.entries.toSet(), expandedSectionsFromStorage(raw = null))
+    fun absentExpansionUsesTheCuratedFirstLaunchSet() {
+        assertEquals(
+            setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR),
+            expandedSectionsFromStorage(raw = null),
+        )
     }
 
     @Test

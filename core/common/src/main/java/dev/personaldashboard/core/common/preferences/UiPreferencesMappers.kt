@@ -21,12 +21,21 @@ internal fun List<DashboardSection>.toSectionOrderStorage(): String =
     joinToString(separator = SECTION_SEPARATOR) { it.name }
 
 /**
- * A missing value means the first launch: every section starts expanded.
- * A stored value is filtered so unknown names are ignored.
+ * The sections that start expanded on a first launch. Keeping the set small
+ * makes the dashboard scan quickly; the user can expand the rest from Settings
+ * or directly on the dashboard.
+ */
+internal fun curatedExpandedSections(): Set<DashboardSection> =
+    setOf(DashboardSection.WEATHER, DashboardSection.CALENDAR)
+
+/**
+ * A missing value means the first launch: only the curated sections start
+ * expanded. A stored value is filtered so unknown names are ignored, which
+ * preserves whatever an existing user has already chosen.
  */
 internal fun expandedSectionsFromStorage(raw: Set<String>?): Set<DashboardSection> {
     if (raw == null) {
-        return DashboardSection.entries.toSet()
+        return curatedExpandedSections()
     }
     return DashboardSection.entries.filter { it.name in raw }.toSet()
 }
