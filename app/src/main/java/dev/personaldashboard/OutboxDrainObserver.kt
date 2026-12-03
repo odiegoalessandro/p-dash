@@ -4,6 +4,7 @@ import dev.personaldashboard.core.database.PDashDatabase
 import dev.personaldashboard.core.synchronization.work.SyncScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -27,13 +28,18 @@ class OutboxDrainObserver @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private var observerJob: Job? = null
+
     /**
      * Queues the first drain and then one more for every transition to pending,
      * so work left over from a previous process is delivered after activation.
+     * Only one account is observed at a time: switching accounts cancels the
+     * previous collector so outbox rows cannot leak across accounts.
      */
     fun start(accountId: String) {
+        observerJob?.cancel()
         syncScheduler.enqueue(accountId)
-        scope.launch {
+        observerJob = scope.launch {
             database.outboxOperationDao().observeAll(accountId)
                 .map { operations -> operations.isNotEmpty() }
                 .distinctUntilChanged()
