@@ -1,3 +1,6 @@
+import java.time.Duration
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+
 plugins {
     id("pdash.android.library")
     alias(libs.plugins.kotlin.compose)
@@ -10,6 +13,10 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -33,5 +40,18 @@ dependencies {
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 
+    testImplementation(libs.androidx.core)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+}
+
+tasks.withType<Test>().configureEach {
+    javaLauncher.set(
+        javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        },
+    )
+    timeout.set(Duration.ofMinutes(10))
 }

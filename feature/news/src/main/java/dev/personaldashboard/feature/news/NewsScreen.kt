@@ -1,24 +1,17 @@
 package dev.personaldashboard.feature.news
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -32,6 +25,7 @@ import dev.personaldashboard.core.designsystem.components.FreshnessSignal
 import dev.personaldashboard.core.designsystem.components.FreshnessTone
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
@@ -40,8 +34,9 @@ import dev.personaldashboard.core.news.model.NewsFreshness
 
 /**
  * News dashboard section. It renders from [NewsUiState] only, so a refresh
- * failure keeps the cached headlines and just adds a notice. Headlines open in
- * the browser through [LocalUriHandler]; no article body is ever rendered.
+ * failure keeps the cached headlines and just adds a notice. Category and
+ * source choices live in Settings; this card only links there. Headlines open
+ * in the browser through [LocalUriHandler]; no article body is ever rendered.
  */
 @Composable
 fun NewsScreen(
@@ -59,7 +54,10 @@ fun NewsScreen(
         hostActions = hostActions,
         extras = SectionExtras(
             summary = { SectionSummary(text = newsSummary(state = state)) },
-            headerActions = { RefreshButton(refreshing = state.refreshing, onRefresh = actions.onRefresh) },
+            headerActions = {
+                RefreshButton(refreshing = state.refreshing, onRefresh = actions.onRefresh)
+                SectionSettingsAction(onOpenSettings = actions.onOpenSettings)
+            },
         ),
     ) {
         if (state.loading) {
@@ -87,8 +85,6 @@ private fun newsSummary(state: NewsUiState): String {
 
 @Composable
 private fun NewsContent(state: NewsUiState, actions: NewsActions) {
-    CategoryChips(selected = state.selectedCategory, onSelect = actions.onSelectCategory)
-    Spacer(modifier = Modifier.height(height = 12.dp))
     when {
         !state.hasEnabledSources -> EmptyState(
             icon = Icons.Filled.Info,
@@ -115,10 +111,6 @@ private fun NewsContent(state: NewsUiState, actions: NewsActions) {
     state.failure?.let { failure ->
         ErrorBanner(message = stringResource(failure.messageRes()), onRetry = actions.onRefresh)
     }
-    if (state.visibleSources.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(height = 12.dp))
-        SourceSettings(sources = state.visibleSources, onToggle = actions.onToggleSource)
-    }
 }
 
 @Composable
@@ -140,24 +132,6 @@ private fun LoadingContent() {
 }
 
 @Composable
-private fun CategoryChips(selected: NewsCategory, onSelect: (NewsCategory) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-    ) {
-        NewsCategory.entries.forEach { category ->
-            FilterChip(
-                selected = category == selected,
-                onClick = { onSelect(category) },
-                label = { Text(text = stringResource(categoryLabel(category))) },
-            )
-        }
-    }
-}
-
-@Composable
 private fun ArticleItem(article: NewsArticleUi) {
     val uriHandler = LocalUriHandler.current
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -173,28 +147,6 @@ private fun ArticleItem(article: NewsArticleUi) {
             Text(text = stringResource(R.string.news_read_more))
         }
     }
-}
-
-@Composable
-private fun SourceSettings(sources: List<NewsSourceUi>, onToggle: (String, Boolean) -> Unit) {
-    Text(text = stringResource(R.string.news_sources), style = MaterialTheme.typography.titleSmall)
-    sources.forEach { source ->
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = source.name,
-                modifier = Modifier.weight(weight = 1f),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Switch(checked = source.enabled, onCheckedChange = { enabled -> onToggle(source.id, enabled) })
-        }
-    }
-}
-
-private fun categoryLabel(category: NewsCategory): Int = when (category) {
-    NewsCategory.TECHNOLOGY -> R.string.news_category_technology
-    NewsCategory.ECONOMY -> R.string.news_category_economy
-    NewsCategory.BRAZIL -> R.string.news_category_brazil
-    NewsCategory.WORLD -> R.string.news_category_world
 }
 
 @Preview(name = "News")
@@ -225,7 +177,7 @@ internal fun NewsScreenPreview() {
                 refreshing = false,
                 failure = null,
             ),
-            actions = NewsActions(onRefresh = {}, onSelectCategory = {}, onToggleSource = { _, _ -> }),
+            actions = NewsActions(onRefresh = {}, onOpenSettings = {}),
         )
     }
 }

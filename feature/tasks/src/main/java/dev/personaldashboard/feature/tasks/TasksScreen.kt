@@ -1,14 +1,11 @@
 package dev.personaldashboard.feature.tasks
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
@@ -17,7 +14,6 @@ import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,16 +32,16 @@ import dev.personaldashboard.core.designsystem.components.EmptyState
 import dev.personaldashboard.core.designsystem.components.ErrorBanner
 import dev.personaldashboard.core.designsystem.components.SectionExtras
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
+import dev.personaldashboard.core.designsystem.components.SectionSettingsAction
 import dev.personaldashboard.core.designsystem.components.SectionSummary
 import dev.personaldashboard.core.designsystem.components.SectionTitle
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
 import dev.personaldashboard.core.tasks.TasksFailure
-import dev.personaldashboard.core.tasks.TasksListOption
 
 /**
  * Tasks dashboard section. Room is the only task source, so the list renders
  * even offline; refresh failures and queued outbox mutations only add notices.
- * Lists are switched with chips, and the picker dialog edits the subscription.
+ * List subscription and the default list live in Settings; this card links there.
  */
 @Composable
 fun TasksScreen(
@@ -64,9 +60,6 @@ fun TasksScreen(
         extras = SectionExtras(
             summary = { SectionSummary(text = TasksSummary.text(state = state)) },
             headerActions = {
-                TextButton(onClick = { actions.onSetListPickerOpen(true) }, enabled = !state.loading) {
-                    Text(text = stringResource(R.string.tasks_lists))
-                }
                 TextButton(onClick = actions.onRefresh, enabled = !state.refreshing) {
                     Text(
                         text = stringResource(
@@ -77,6 +70,7 @@ fun TasksScreen(
                 TextButton(onClick = actions.onCreateTask) {
                     Text(text = stringResource(R.string.tasks_new))
                 }
+                SectionSettingsAction(onOpenSettings = actions.onOpenSettings)
             },
         ),
     ) {
@@ -114,8 +108,6 @@ private fun TasksContent(state: TasksUiState, actions: TasksActions) {
 
 @Composable
 private fun TaskList(state: TasksUiState, actions: TasksActions) {
-    ListChips(state = state, actions = actions)
-    Spacer(modifier = Modifier.height(height = 8.dp))
     if (state.pendingCount > 0) {
         Text(
             text = stringResource(R.string.tasks_pending, state.pendingCount),
@@ -133,38 +125,8 @@ private fun TaskList(state: TasksUiState, actions: TasksActions) {
     } else {
         state.tasks.forEach { task -> TaskRow(task = task, actions = actions) }
     }
-    if (state.listPickerOpen) {
-        ListPickerDialog(state = state, actions = actions)
-    }
     state.editor?.let { editor ->
         TaskEditorDialog(editor = editor, saving = state.saving, actions = actions)
-    }
-}
-
-@Composable
-private fun ListChips(state: TasksUiState, actions: TasksActions) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(state = rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        state.lists.forEach { list ->
-            FilterChip(
-                selected = list.id == state.selectedListId,
-                onClick = { actions.onSelectList(list.id) },
-                label = {
-                    Text(
-                        text = if (list.isDefault) {
-                            stringResource(R.string.tasks_default_suffix, list.title)
-                        } else {
-                            list.title
-                        },
-                    )
-                },
-            )
-        }
     }
 }
 
@@ -263,71 +225,6 @@ private fun TaskEditorDialog(editor: TaskEditorUi, saving: Boolean, actions: Tas
             }
         },
     )
-}
-
-@Composable
-private fun ListPickerDialog(state: TasksUiState, actions: TasksActions) {
-    AlertDialog(
-        onDismissRequest = { actions.onSetListPickerOpen(false) },
-        title = { Text(stringResource(R.string.tasks_pick_lists)) },
-        text = {
-            Column {
-                if (state.loadingAvailableLists) {
-                    CircularProgressIndicator()
-                } else if (state.availableLists.isEmpty()) {
-                    Text(text = stringResource(R.string.tasks_no_available_lists))
-                } else {
-                    state.availableLists.forEach { option ->
-                        AvailableListRow(state = state, option = option, actions = actions)
-                    }
-                }
-                state.availableListsFailure?.let { failure ->
-                    ErrorBanner(
-                        message = stringResource(failure.messageRes()),
-                        onRetry = actions.onRefreshAvailableLists,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { actions.onSetListPickerOpen(false) }) {
-                Text(stringResource(R.string.tasks_close))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = actions.onRefreshAvailableLists) {
-                Text(stringResource(R.string.tasks_refresh))
-            }
-        },
-    )
-}
-
-@Composable
-private fun AvailableListRow(state: TasksUiState, option: TasksListOption, actions: TasksActions) {
-    val subscribed = state.lists.any { list -> list.id == option.taskListId }
-    val isDefault = state.lists.firstOrNull { list -> list.id == option.taskListId }?.isDefault == true
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(
-            checked = subscribed,
-            onCheckedChange = { actions.onToggleListSelection(option) },
-        )
-        Text(
-            text = option.title,
-            modifier = Modifier.weight(weight = 1f),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        if (isDefault) {
-            Text(
-                text = stringResource(R.string.tasks_default_badge),
-                color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelSmall,
-            )
-        } else {
-            TextButton(onClick = { actions.onSetDefaultList(option.taskListId) }, enabled = subscribed) {
-                Text(stringResource(R.string.tasks_set_default))
-            }
-        }
-    }
 }
 
 private fun TasksFailure.messageRes(): Int = when (this) {

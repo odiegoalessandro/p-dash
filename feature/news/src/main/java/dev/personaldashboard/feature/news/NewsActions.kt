@@ -1,10 +1,10 @@
 package dev.personaldashboard.feature.news
 
-import dev.personaldashboard.core.model.NewsCategory
-
-/** News interactions, grouped so the screen composable stays readable. */
+/**
+ * News interactions, grouped so the screen composable stays readable. Category
+ * and source choices moved to Settings, so the card only refreshes and links.
+ */
 class NewsActions(
     val onRefresh: () -> Unit,
-    val onSelectCategory: (NewsCategory) -> Unit,
-    val onToggleSource: (sourceId: String, enabled: Boolean) -> Unit,
+    val onOpenSettings: () -> Unit,
 )

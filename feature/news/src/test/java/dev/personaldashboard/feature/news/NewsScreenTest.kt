@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.personaldashboard.core.designsystem.components.EMPTY_STATE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.FRESHNESS_SIGNAL_TAG
+import dev.personaldashboard.core.designsystem.components.SECTION_SETTINGS_ACTION_TAG
 import dev.personaldashboard.core.designsystem.components.SECTION_TITLE_ICON_TAG
 import dev.personaldashboard.core.designsystem.components.SectionHostActions
 import dev.personaldashboard.core.designsystem.theme.PDashTheme
@@ -56,8 +57,7 @@ class NewsScreenTest {
             state = NewsUiState(loading = false, hasEnabledSources = true),
             actions = NewsActions(
                 onRefresh = { refreshed = true },
-                onSelectCategory = {},
-                onToggleSource = { _, _ -> },
+                onOpenSettings = {},
             ),
         )
 
@@ -125,8 +125,7 @@ class NewsScreenTest {
             state = NewsUiState(loading = false),
             actions = NewsActions(
                 onRefresh = { refreshed = true },
-                onSelectCategory = {},
-                onToggleSource = { _, _ -> },
+                onOpenSettings = {},
             ),
         )
 
@@ -143,12 +142,33 @@ class NewsScreenTest {
         composeRule.onNodeWithText(text = REFRESHING).assertIsNotEnabled()
     }
 
+    @Test
+    fun settingsActionInvokesTheCallback() {
+        var opened = false
+        setScreen(
+            state = NewsUiState(loading = false),
+            actions = NewsActions(onRefresh = {}, onOpenSettings = { opened = true }),
+        )
+
+        composeRule.onNodeWithTag(testTag = SECTION_SETTINGS_ACTION_TAG).performClick()
+        composeRule.waitForIdle()
+
+        assertTrue(opened)
+    }
+
+    @Test
+    fun categoryChoicesAreNoLongerRenderedOnTheCard() {
+        setScreen(NewsUiState(loading = false))
+
+        composeRule.onAllNodesWithText(text = TECHNOLOGY_LABEL).assertCountEquals(0)
+        composeRule.onAllNodesWithText(text = ECONOMY_LABEL).assertCountEquals(0)
+    }
+
     private fun setScreen(
         state: NewsUiState,
         actions: NewsActions = NewsActions(
             onRefresh = {},
-            onSelectCategory = {},
-            onToggleSource = { _, _ -> },
+            onOpenSettings = {},
         ),
         hostActions: SectionHostActions? = null,
     ) {
@@ -167,6 +187,8 @@ class NewsScreenTest {
         const val OFFLINE_NOTICE = "Sem conexão. Exibindo as notícias salvas."
         const val REFRESH = "Atualizar"
         const val REFRESHING = "Atualizando…"
+        const val TECHNOLOGY_LABEL = "Tecnologia"
+        const val ECONOMY_LABEL = "Economia"
 
         val ARTICLE = NewsArticleUi(
             id = "1",

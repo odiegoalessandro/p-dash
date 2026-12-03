@@ -15,12 +15,7 @@
     <string name="news_freshness_stale">Desatualizado</string>
     <string name="news_freshness_expired">Expirado</string>
     <string name="news_read_more">Ler no site</string>
-    <string name="news_sources">Fontes</string>
     <string name="news_refresh_failed">Não foi possível atualizar. Exibindo as notícias salvas.</string>
     <string name="news_refresh_offline">Sem conexão. Exibindo as notícias salvas.</string>
     <string name="news_refresh_rate_limited">Limite de requisições atingido. Tente novamente mais tarde.</string>
-    <string name="news_category_technology">Tecnologia</string>
-    <string name="news_category_economy">Economia</string>
-    <string name="news_category_brazil">Brasil</string>
-    <string name="news_category_world">Mundo</string>
 </resources>
