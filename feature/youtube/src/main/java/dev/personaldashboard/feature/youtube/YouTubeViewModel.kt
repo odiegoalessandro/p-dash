@@ -132,14 +132,14 @@ class YouTubeViewModel @Inject constructor(
 
     private fun YouTubeFailure.toUiFailure(): YouTubeUiFailure = when (this) {
         YouTubeFailure.NetworkUnavailable -> YouTubeUiFailure.OFFLINE
-        YouTubeFailure.RateLimited -> YouTubeUiFailure.RATE_LIMITED
+        is YouTubeFailure.RateLimited -> YouTubeUiFailure.RATE_LIMITED
         YouTubeFailure.QuotaExceeded -> YouTubeUiFailure.QUOTA_EXCEEDED
         YouTubeFailure.Unauthorized,
         YouTubeFailure.Forbidden -> YouTubeUiFailure.UNAUTHORIZED
         YouTubeFailure.NotFound,
-        YouTubeFailure.ServerError,
+        is YouTubeFailure.ServerError,
         YouTubeFailure.MalformedResponse,
-        YouTubeFailure.Unexpected -> YouTubeUiFailure.REFRESH_FAILED
+        is YouTubeFailure.Unexpected -> YouTubeUiFailure.REFRESH_FAILED
     }
 
     private data class RefreshState(
