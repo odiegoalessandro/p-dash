@@ -5,8 +5,10 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.personaldashboard.ActiveAccountIdsProvider
+import dev.personaldashboard.ActiveAccountSyncStatusProvider
 import dev.personaldashboard.core.notifications.reminder.AccountIdsProvider
 import dev.personaldashboard.core.synchronization.remote.SyncRemotePort
+import dev.personaldashboard.feature.dashboard.SyncStatusProvider
 import dev.personaldashboard.sync.CompositeSyncRemotePort
 import javax.inject.Singleton
 
@@ -26,4 +28,8 @@ internal abstract class AppBindingsModule {
     @Binds
     @Singleton
     abstract fun bindAccountIdsProvider(impl: ActiveAccountIdsProvider): AccountIdsProvider
+
+    @Binds
+    @Singleton
+    abstract fun bindSyncStatusProvider(impl: ActiveAccountSyncStatusProvider): SyncStatusProvider
 }
