@@ -1,5 +1,7 @@
 package dev.personaldashboard.core.common.preferences
 
+import dev.personaldashboard.core.model.NewsCategory
+
 private const val SECTION_SEPARATOR = ","
 
 /**
@@ -42,3 +44,12 @@ internal fun expandedSectionsFromStorage(raw: Set<String>?): Set<DashboardSectio
 
 internal fun Set<DashboardSection>.toExpandedSectionsStorage(): Set<String> =
     map { it.name }.toSet()
+
+/**
+ * A missing or unknown value falls back to technology, so a removed category
+ * never breaks the stored preferences.
+ */
+internal fun newsCategoryFromStorage(raw: String?): NewsCategory =
+    NewsCategory.entries.firstOrNull { it.name == raw } ?: NewsCategory.TECHNOLOGY
+
+internal fun NewsCategory.toNewsCategoryStorage(): String = name

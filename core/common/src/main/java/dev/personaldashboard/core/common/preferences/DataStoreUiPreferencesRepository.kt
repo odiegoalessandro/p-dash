@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import dev.personaldashboard.core.model.NewsCategory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -16,6 +17,7 @@ internal object UiPreferencesKeys {
     val THEME_MODE = stringPreferencesKey("theme_mode")
     val SECTION_ORDER = stringPreferencesKey("section_order")
     val EXPANDED_SECTIONS = stringSetPreferencesKey("expanded_sections")
+    val SELECTED_NEWS_CATEGORY = stringPreferencesKey("selected_news_category")
 }
 
 /**
@@ -31,6 +33,13 @@ internal class DataStoreUiPreferencesRepository @Inject constructor(
     override suspend fun setThemeMode(themeMode: ThemeMode) {
         dataStore.edit { preferences ->
             preferences[UiPreferencesKeys.THEME_MODE] = themeMode.storageValue()
+        }
+    }
+
+    override suspend fun setSelectedNewsCategory(category: NewsCategory) {
+        dataStore.edit { preferences ->
+            preferences[UiPreferencesKeys.SELECTED_NEWS_CATEGORY] =
+                category.toNewsCategoryStorage()
         }
     }
 
@@ -67,4 +76,5 @@ private fun Preferences.toUiPreferences(): UiPreferences = UiPreferences(
     themeMode = themeModeFromStorage(this[UiPreferencesKeys.THEME_MODE]),
     sectionOrder = sectionOrderFromStorage(this[UiPreferencesKeys.SECTION_ORDER]),
     expandedSections = expandedSectionsFromStorage(this[UiPreferencesKeys.EXPANDED_SECTIONS]),
+    selectedNewsCategory = newsCategoryFromStorage(this[UiPreferencesKeys.SELECTED_NEWS_CATEGORY]),
 )
