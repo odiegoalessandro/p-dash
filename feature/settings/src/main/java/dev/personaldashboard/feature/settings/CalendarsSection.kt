@@ -52,7 +52,7 @@ fun CalendarsSection(viewModel: CalendarsViewModel = viewModel()) {
                     onClick = {
                         viewModel.toggleCalendar(
                             CalendarSummary(calendar.calendarId, calendar.summary),
-                            selected = true,
+                            selected = false,
                         )
                     },
                 ) {
@@ -72,7 +72,7 @@ fun CalendarsSection(viewModel: CalendarsViewModel = viewModel()) {
         CalendarAdditions(
             selectedIds = state.selected.map { it.calendarId }.toSet(),
             available = state.available,
-            onAdd = { calendar -> viewModel.toggleCalendar(calendar, selected = false) },
+            onAdd = { calendar -> viewModel.toggleCalendar(calendar, selected = true) },
         )
     }
 }
